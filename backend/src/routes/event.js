@@ -8,6 +8,7 @@ import {
   deleteEvent,
 } from "../controllers/eventController.js";
 import { protect, adminOnly } from "../middleware/authMiddleware.js";
+import { bookEvent } from "../controllers/bookingController.js";
 
 const eventRouter = express.Router();
 
@@ -18,4 +19,6 @@ eventRouter.get("/:id", getEventById);
 
 eventRouter.put("/:id", protect, adminOnly, updateEvent);
 eventRouter.delete("/:id", protect, adminOnly, deleteEvent);
+
+eventRouter.post("/:id/book", protect, bookEvent);
 export default eventRouter;
