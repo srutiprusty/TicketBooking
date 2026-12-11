@@ -1,0 +1,133 @@
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand
+
+(node:20240) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/auth.test.js
+  ● POST /api/auth/register › should register a new user successfully
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+    [0m [90m 34 |[39m       [33m.[39msend(validUser)[33m;[39m
+     [90m 35 |[39m
+    [31m[1m>[22m[39m[90m 36 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m201[39m)[33m;[39m
+     [90m    |[39m                                 [31m[1m^[22m[39m
+     [90m 37 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m 38 |[39m     expect(response[33m.[39mbody[33m.[39mmessage)[33m.[39mtoBe([32m"User registered successfully"[39m)[33m;[39m
+     [90m 39 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39muser[33m.[39mname)[33m.[39mtoBe(validUser[33m.[39mname)[33m;[39m[0m
+
+      at Object.<anonymous> (tests/auth.test.js:36:33)
+
+  ● POST /api/auth/register › should return 400 if required fields are missing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 48 |[39m     })[33m;[39m
+     [90m 49 |[39m
+    [31m[1m>[22m[39m[90m 50 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m    |[39m                                 [31m[1m^[22m[39m
+     [90m 51 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 52 |[39m   })[33m;[39m
+     [90m 53 |[39m[0m
+
+      at Object.<anonymous> (tests/auth.test.js:50:33)
+
+  ● POST /api/auth/register › should return 400 for an invalid email
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 61 |[39m       })[33m;[39m
+     [90m 62 |[39m
+    [31m[1m>[22m[39m[90m 63 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m    |[39m                                 [31m[1m^[22m[39m
+     [90m 64 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 65 |[39m   })[33m;[39m
+     [90m 66 |[39m[0m
+
+      at Object.<anonymous> (tests/auth.test.js:63:33)
+
+  ● POST /api/auth/register › should return 400 if password is shorter than 8 characters
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 74 |[39m       })[33m;[39m
+     [90m 75 |[39m
+    [31m[1m>[22m[39m[90m 76 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m    |[39m                                 [31m[1m^[22m[39m
+     [90m 77 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 78 |[39m   })[33m;[39m
+     [90m 79 |[39m[0m
+
+      at Object.<anonymous> (tests/auth.test.js:76:33)
+
+  ● POST /api/auth/register › should return 409 if email is already registered
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 409
+    Received: 404
+
+    [0m [90m 86 |[39m       [33m.[39msend(validUser)[33m;[39m
+     [90m 87 |[39m
+    [31m[1m>[22m[39m[90m 88 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m409[39m)[33m;[39m
+     [90m    |[39m                                 [31m[1m^[22m[39m
+     [90m 89 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 90 |[39m   })[33m;[39m
+     [90m 91 |[39m[0m
+
+      at Object.<anonymous> (tests/auth.test.js:88:33)
+
+  ● POST /api/auth/register › should not return the password in the response
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 404
+
+    [0m [90m  96 |[39m       [33m.[39msend(validUser)[33m;[39m
+     [90m  97 |[39m
+    [31m[1m>[22m[39m[90m  98 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m201[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m  99 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39muser)[33m.[39mnot[33m.[39mtoHaveProperty([32m"password"[39m)[33m;[39m
+     [90m 100 |[39m   })[33m;[39m
+     [90m 101 |[39m[0m
+
+      at Object.<anonymous> (tests/auth.test.js:98:33)
+
+  ● POST /api/auth/register › should not store the password as plain text
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+    [0m [90m 108 |[39m       [33m.[39mfindOne({ email[33m:[39m validUser[33m.[39memail })[33m;[39m
+     [90m 109 |[39m
+    [31m[1m>[22m[39m[90m 110 |[39m     expect(savedUser)[33m.[39mnot[33m.[39mtoBeNull()[33m;[39m
+     [90m     |[39m                           [31m[1m^[22m[39m
+     [90m 111 |[39m     expect(savedUser[33m.[39mpassword)[33m.[39mnot[33m.[39mtoBe(validUser[33m.[39mpassword)[33m;[39m
+     [90m 112 |[39m   })[33m;[39m
+     [90m 113 |[39m })[33m;[39m[0m
+
+      at Object.<anonymous> (tests/auth.test.js:110:27)
+
+PASS tests/health.test.js
+PASS tests/setUp.test.js
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       7 failed, 2 passed, 9 total
+Snapshots:   0 total
+Time:        3.708 s, estimated 5 s
+Ran all test suites.
