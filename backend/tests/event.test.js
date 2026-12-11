@@ -204,3 +204,164 @@ describe("GET /api/events", () => {
     expect(response.body.data.events).toEqual([]);
   });
 });
+
+describe("GET /api/events/search", () => {
+  it("should search events by name", async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+
+    await Event.create({
+      ...validEvent,
+      title: "React Developer Conference",
+      eventCode: "REACT2027",
+      availableTickets: 100,
+      createdBy: admin._id,
+    });
+
+    await Event.create({
+      ...validEvent,
+      title: "JavaScript Workshop",
+      eventCode: "JS2027",
+      availableTickets: 100,
+      createdBy: admin._id,
+    });
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .query({ name: "react" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.events).toHaveLength(1);
+    expect(response.body.data.events[0].title).toBe(
+      "React Developer Conference",
+    );
+  });
+
+  it("should search events by venue", async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+
+    await Event.create({
+      ...validEvent,
+      eventCode: "VENUE2027",
+      venue: "Bengaluru Tech Park",
+      availableTickets: 100,
+      createdBy: admin._id,
+    });
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .query({ venue: "Bengaluru" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.events).toHaveLength(1);
+  });
+
+  it("should filter events by category", async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+
+    await Event.create({
+      ...validEvent,
+      eventCode: "TECH2027",
+      category: "Technology",
+      availableTickets: 100,
+      createdBy: admin._id,
+    });
+
+    await Event.create({
+      ...validEvent,
+      eventCode: "MUSIC2027",
+      category: "Music",
+      availableTickets: 100,
+      createdBy: admin._id,
+    });
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .query({ category: "Technology" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.events).toHaveLength(1);
+    expect(response.body.data.events[0].category).toBe("Technology");
+  });
+
+  it("should filter events by date range", async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+
+    await Event.create({
+      ...validEvent,
+      eventCode: "DATE2027A",
+      eventDate: "2027-01-15T10:00:00.000Z",
+      availableTickets: 100,
+      createdBy: admin._id,
+    });
+
+    await Event.create({
+      ...validEvent,
+      eventCode: "DATE2027B",
+      eventDate: "2027-03-15T10:00:00.000Z",
+      availableTickets: 100,
+      createdBy: admin._id,
+    });
+
+    const response = await request(app).get("/api/events/search").query({
+      startDate: "2027-01-01",
+      endDate: "2027-01-31",
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.events).toHaveLength(1);
+    expect(response.body.data.events[0].eventCode).toBe("DATE2027A");
+  });
+
+  it("should filter events by price range", async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+
+    await Event.create({
+      ...validEvent,
+      eventCode: "PRICE2027A",
+      ticketPrice: 300,
+      availableTickets: 100,
+      createdBy: admin._id,
+    });
+
+    await Event.create({
+      ...validEvent,
+      eventCode: "PRICE2027B",
+      ticketPrice: 800,
+      availableTickets: 100,
+      createdBy: admin._id,
+    });
+
+    const response = await request(app).get("/api/events/search").query({
+      minPrice: 200,
+      maxPrice: 500,
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.events).toHaveLength(1);
+    expect(response.body.data.events[0].ticketPrice).toBe(300);
+  });
+
+  it("should support multiple search filters together", async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+
+    await Event.create({
+      ...validEvent,
+      eventCode: "COMBINED2027",
+      title: "React Technology Conference",
+      category: "Technology",
+      ticketPrice: 300,
+      availableTickets: 100,
+      createdBy: admin._id,
+    });
+
+    const response = await request(app).get("/api/events/search").query({
+      name: "React",
+      category: "Technology",
+      minPrice: 200,
+      maxPrice: 500,
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.events).toHaveLength(1);
+  });
+});

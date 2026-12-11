@@ -214,3 +214,137 @@ Tests:       3 failed, 7 passed, 10 total
 Snapshots:   0 total
 Time:        2.497 s, estimated 4 s
 Ran all test suites matching tests/event.test.js.
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/event.test.js
+
+(node:24268) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/event.test.js
+  POST /api/events
+    √ should create an event successfully when requested by admin (122 ms)
+    √ should return 401 if token is missing (29 ms)
+    √ should return 403 if a normal user tries to create an event (27 ms)
+    √ should return 400 if required fields are missing (32 ms)
+    √ should return 400 for an invalid event date (26 ms)
+    √ should return 400 if ticket price is negative (30 ms)
+    √ should return 409 if event code already exists (60 ms)
+  GET /api/events
+    √ should return all upcoming events (56 ms)
+    √ should not return past events (53 ms)
+    √ should return an empty array when no upcoming events exist (31 ms)
+  GET /api/events/search
+    × should search events by name (47 ms)
+    × should search events by venue (40 ms)
+    × should filter events by category (44 ms)
+    × should filter events by date range (44 ms)
+    × should filter events by price range (43 ms)
+    × should support multiple search filters together (41 ms)
+
+  ● GET /api/events/search › should search events by name
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 230 |[39m       [33m.[39mquery({ name[33m:[39m [32m"react"[39m })[33m;[39m
+     [90m 231 |[39m
+    [31m[1m>[22m[39m[90m 232 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 233 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents)[33m.[39mtoHaveLength([35m1[39m)[33m;[39m
+     [90m 234 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents[[35m0[39m][33m.[39mtitle)[33m.[39mtoBe(
+     [90m 235 |[39m       [32m"React Developer Conference"[39m[33m,[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:232:33)
+
+  ● GET /api/events/search › should search events by venue
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 252 |[39m       [33m.[39mquery({ venue[33m:[39m [32m"Bengaluru"[39m })[33m;[39m
+     [90m 253 |[39m
+    [31m[1m>[22m[39m[90m 254 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 255 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents)[33m.[39mtoHaveLength([35m1[39m)[33m;[39m
+     [90m 256 |[39m   })[33m;[39m
+     [90m 257 |[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:254:33)
+
+  ● GET /api/events/search › should filter events by category
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 279 |[39m       [33m.[39mquery({ category[33m:[39m [32m"Technology"[39m })[33m;[39m
+     [90m 280 |[39m
+    [31m[1m>[22m[39m[90m 281 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 282 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents)[33m.[39mtoHaveLength([35m1[39m)[33m;[39m
+     [90m 283 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents[[35m0[39m][33m.[39mcategory)[33m.[39mtoBe([32m"Technology"[39m)[33m;[39m
+     [90m 284 |[39m   })[33m;[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:281:33)
+
+  ● GET /api/events/search › should filter events by date range
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 308 |[39m     })[33m;[39m
+     [90m 309 |[39m
+    [31m[1m>[22m[39m[90m 310 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 311 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents)[33m.[39mtoHaveLength([35m1[39m)[33m;[39m
+     [90m 312 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents[[35m0[39m][33m.[39meventCode)[33m.[39mtoBe([32m"DATE2027A"[39m)[33m;[39m
+     [90m 313 |[39m   })[33m;[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:310:33)
+
+  ● GET /api/events/search › should filter events by price range
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 337 |[39m     })[33m;[39m
+     [90m 338 |[39m
+    [31m[1m>[22m[39m[90m 339 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 340 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents)[33m.[39mtoHaveLength([35m1[39m)[33m;[39m
+     [90m 341 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents[[35m0[39m][33m.[39mticketPrice)[33m.[39mtoBe([35m300[39m)[33m;[39m
+     [90m 342 |[39m   })[33m;[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:339:33)
+
+  ● GET /api/events/search › should support multiple search filters together
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 362 |[39m     })[33m;[39m
+     [90m 363 |[39m
+    [31m[1m>[22m[39m[90m 364 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 365 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents)[33m.[39mtoHaveLength([35m1[39m)[33m;[39m
+     [90m 366 |[39m   })[33m;[39m
+     [90m 367 |[39m })[33m;[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:364:33)
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 10 passed, 16 total
+Snapshots:   0 total
+Time:        3.314 s, estimated 4 s
+Ran all test suites matching tests/event.test.js.
