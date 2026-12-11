@@ -1,0 +1,30 @@
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand
+
+(node:9708) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ FAIL  tests/health.test.js
+  ● GET /api/health › should return 200 and API status
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+       6 |     const response = await request(app).get("/api/health");
+       7 |
+    >  8 |     expect(response.statusCode).toBe(200);
+         |                                 ^
+       9 |     expect(response.body.success).toBe(true);
+      10 |     expect(response.body.message).toBe("Event Ticket Booking API is running");
+      11 |   });
+
+      at Object.<anonymous> (tests/health.test.js:8:33)
+
+ PASS  tests/setUp.test.js
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        0.807 s, estimated 1 s
+Ran all test suites.

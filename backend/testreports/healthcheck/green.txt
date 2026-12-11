@@ -1,0 +1,10 @@
+(node:24092) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ PASS  tests/health.test.js
+ PASS  tests/setUp.test.js
+
+Test Suites: 2 passed, 2 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        0.834 s, estimated 1 s
+Ran all test suites.
