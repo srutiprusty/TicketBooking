@@ -5,6 +5,7 @@ import {
   searchEvents,
   getEventById,
   updateEvent,
+  deleteEvent,
 } from "../controllers/eventController.js";
 import { protect, adminOnly } from "../middleware/authMiddleware.js";
 
@@ -16,4 +17,5 @@ eventRouter.get("/", getUpcomingEvents);
 eventRouter.get("/:id", getEventById);
 
 eventRouter.put("/:id", protect, adminOnly, updateEvent);
+eventRouter.delete("/:id", protect, adminOnly, deleteEvent);
 export default eventRouter;

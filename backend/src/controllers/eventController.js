@@ -431,3 +431,39 @@ export const updateEvent = async (req, res) => {
     });
   }
 };
+
+export const deleteEvent = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid event ID.",
+      });
+    }
+
+    const event = await Event.findById(id);
+
+    if (!event) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found.",
+      });
+    }
+
+    await Event.findByIdAndDelete(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Event deleted successfully.",
+    });
+  } catch (error) {
+    console.error("Error in Delet Event :", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error on deleting event.",
+    });
+  }
+};

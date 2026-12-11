@@ -155,3 +155,52 @@ Tests:       25 passed, 25 total
 Snapshots:   0 total
 Time:        4.989 s, estimated 5 s
 Ran all test suites matching tests/event.test.js.
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/event.test.js
+
+(node:15776) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/event.test.js
+  POST /api/events
+    √ should create an event successfully when requested by admin (118 ms)
+    √ should return 401 if token is missing (23 ms)
+    √ should return 403 if a normal user tries to create an event (26 ms)
+    √ should return 400 if required fields are missing (27 ms)
+    √ should return 400 for an invalid event date (26 ms)
+    √ should return 400 if ticket price is negative (24 ms)
+    √ should return 409 if event code already exists (51 ms)
+  GET /api/events
+    √ should return all upcoming events (47 ms)
+    √ should not return past events (39 ms)
+    √ should return an empty array when no upcoming events exist (23 ms)
+  GET /api/events/search
+    √ should search events by name (35 ms)
+    √ should search events by venue (34 ms)
+    √ should filter events by category (38 ms)
+    √ should filter events by date range (38 ms)
+    √ should filter events by price range (36 ms)
+    √ should support multiple search filters together (45 ms)
+  GET /api/events/:id
+    √ should return event details for a valid event ID (36 ms)
+    √ should return 400 for an invalid event ID (19 ms)
+    √ should return 404 if event does not exist (21 ms)
+  PUT /api/events/:id
+    √ should update an event successfully when requested by admin (42 ms)
+    √ should return 401 if token is missing (33 ms)
+    √ should return 403 if a normal user tries to update an event (37 ms)
+    √ should return 400 for an invalid event ID (34 ms)
+    √ should return 404 if event does not exist (36 ms)
+    √ should return 400 for an invalid ticket price (38 ms)
+  DELETE /api/events/:id
+    √ should delete an event successfully when requested by admin (45 ms)
+    √ should return 401 if token is missing (31 ms)
+    √ should return 403 if a normal user tries to delete an event (35 ms)
+    √ should return 400 for an invalid event ID (34 ms)
+    √ should return 404 if event does not exist (37 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        3.32 s, estimated 5 s
+Ran all test suites matching tests/event.test.js.
