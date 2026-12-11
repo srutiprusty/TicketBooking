@@ -1,0 +1,14 @@
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand --runInBand
+
+(node:24252) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ PASS  tests/event.test.js (5.209 s)
+ PASS  tests/auth.test.js
+ PASS  tests/health.test.js
+
+Test Suites: 3 passed, 3 total
+Tests:       77 passed, 77 total
+Snapshots:   0 total
+Time:        9.068 s, estimated 10 s
+Ran all test suites.
