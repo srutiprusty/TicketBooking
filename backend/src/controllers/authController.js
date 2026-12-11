@@ -81,10 +81,9 @@ export const loginUser = async (req, res) => {
       });
     }
     //console.log("User found:", password); // Debug
-    //console.log("User found:", user.password); // Debugging line to check if user is found
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
-    console.log("Password valid:", isPasswordValid); // Debugging line to check password validity
+    //console.log("Password valid:", isPasswordValid); // Debugging line to check password validity
     if (!isPasswordValid) {
       return res.status(401).json({
         success: false,

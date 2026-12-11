@@ -47,7 +47,7 @@ export const bookEvent = async (req, res) => {
       {
         $inc: { availableTickets: -tickets },
       },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (!updatedEvent) {
@@ -157,7 +157,7 @@ export const cancelBooking = async (req, res) => {
     const updatedBooking = await Booking.findOneAndUpdate(
       { _id: id, status: "confirmed" },
       { $set: { status: "cancelled" } },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (!updatedBooking) {

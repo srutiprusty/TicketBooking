@@ -495,7 +495,7 @@ export const addSeats = async (req, res) => {
           availableTickets: seats,
         },
       },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
 
     if (!event) {
