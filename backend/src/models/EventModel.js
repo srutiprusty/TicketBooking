@@ -19,6 +19,7 @@ const eventSchema = new mongoose.Schema(
       trim: true,
       uppercase: true,
     },
+
     category: {
       type: String,
       required: true,
@@ -58,6 +59,19 @@ const eventSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+
+eventSchema.pre("validate", function () {
+  if (this.availableTickets === undefined) {
+    this.availableTickets = this.totalTickets;
+  }
+
+  if (this.availableTickets > this.totalTickets) {
+    this.invalidate(
+      "availableTickets",
+      "Available tickets cannot exceed total tickets.",
+    );
+  }
+});
 
 const Event = mongoose.model("Event", eventSchema);
 

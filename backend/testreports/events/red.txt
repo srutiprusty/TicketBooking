@@ -138,3 +138,79 @@ Tests:       7 failed, 7 total
 Snapshots:   0 total
 Time:        2.47 s, estimated 4 s
 Ran all test suites matching tests/event.test.js.
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/event.test.js
+
+(node:24040) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/event.test.js
+  POST /api/events
+    √ should create an event successfully when requested by admin (119 ms)
+    √ should return 401 if token is missing (23 ms)
+    √ should return 403 if a normal user tries to create an event (27 ms)
+    √ should return 400 if required fields are missing (28 ms)
+    √ should return 400 for an invalid event date (24 ms)
+    √ should return 400 if ticket price is negative (23 ms)
+    √ should return 409 if event code already exists (47 ms)
+  GET /api/events
+    × should return all upcoming events (38 ms)
+    × should not return past events (35 ms)
+    × should return an empty array when no upcoming events exist (19 ms)
+
+  ● GET /api/events › should return all upcoming events
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 169 |[39m     [36mconst[39m response [33m=[39m [36mawait[39m request(app)[33m.[39m[36mget[39m([32m"/api/events"[39m)[33m;[39m
+     [90m 170 |[39m
+    [31m[1m>[22m[39m[90m 171 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 172 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m 173 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents)[33m.[39mtoHaveLength([35m2[39m)[33m;[39m
+     [90m 174 |[39m   })[33m;[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:171:33)
+
+  ● GET /api/events › should not return past events
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 192 |[39m     [36mconst[39m response [33m=[39m [36mawait[39m request(app)[33m.[39m[36mget[39m([32m"/api/events"[39m)[33m;[39m
+     [90m 193 |[39m
+    [31m[1m>[22m[39m[90m 194 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 195 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents)[33m.[39mtoHaveLength([35m1[39m)[33m;[39m
+     [90m 196 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents[[35m0[39m][33m.[39meventCode)[33m.[39mtoBe([32m"FUTURE2027"[39m)[33m;[39m
+     [90m 197 |[39m   })[33m;[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:194:33)
+
+  ● GET /api/events › should return an empty array when no upcoming events exist
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 200 |[39m     [36mconst[39m response [33m=[39m [36mawait[39m request(app)[33m.[39m[36mget[39m([32m"/api/events"[39m)[33m;[39m
+     [90m 201 |[39m
+    [31m[1m>[22m[39m[90m 202 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 203 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m 204 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevents)[33m.[39mtoEqual([])[33m;[39m
+     [90m 205 |[39m   })[33m;[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:202:33)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 7 passed, 10 total
+Snapshots:   0 total
+Time:        2.497 s, estimated 4 s
+Ran all test suites matching tests/event.test.js.

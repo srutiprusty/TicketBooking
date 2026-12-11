@@ -4,6 +4,7 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 import app from "../src/app.js";
 import User from "../src/models/UserModel.js";
 import { generateAuthToken } from "../src/services/generateToken.js";
+import Event from "../src/models/EventModel.js";
 
 let mongoServer;
 
@@ -144,5 +145,62 @@ describe("POST /api/events", () => {
 
     expect(response.statusCode).toBe(409);
     expect(response.body.success).toBe(false);
+  });
+});
+
+describe("GET /api/events", () => {
+  it("should return all upcoming events", async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+
+    await Event.create({
+      ...validEvent,
+      eventCode: "FUTURE2027",
+      createdBy: admin._id,
+    });
+
+    await Event.create({
+      ...validEvent,
+      title: "Another Tech Event",
+      eventCode: "FUTURE2028",
+      eventDate: "2027-02-15T10:00:00.000Z",
+      createdBy: admin._id,
+    });
+
+    const response = await request(app).get("/api/events");
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.events).toHaveLength(2);
+  });
+
+  it("should not return past events", async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+
+    await Event.create({
+      ...validEvent,
+      eventCode: "PAST2025",
+      eventDate: "2025-01-15T10:00:00.000Z",
+      createdBy: admin._id,
+    });
+
+    await Event.create({
+      ...validEvent,
+      eventCode: "FUTURE2027",
+      createdBy: admin._id,
+    });
+
+    const response = await request(app).get("/api/events");
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.events).toHaveLength(1);
+    expect(response.body.data.events[0].eventCode).toBe("FUTURE2027");
+  });
+
+  it("should return an empty array when no upcoming events exist", async () => {
+    const response = await request(app).get("/api/events");
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.events).toEqual([]);
   });
 });
