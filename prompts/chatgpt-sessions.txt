@@ -1,0 +1,11 @@
+
+AI Tool: ChatGPT
+
+Session 1: Event Ticket Booking Planning
+https://chatgpt.com/share/6b1bc5e6-08d8-83ec-87be-ae6230df31b7
+
+Session 2: Event Ticket Booking Backend Setup ,TDD and Testing guide
+https://chatgpt.com/share/6b1bc4b0-f3a8-83e8-a539-774e1d47d9c2
+
+Session 3: GitHub and AI Co-authorship guide
+https://chatgpt.com/share/6b1bc5ad-d8f0-83e8-9049-82d4181bf922
