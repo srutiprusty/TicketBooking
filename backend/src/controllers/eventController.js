@@ -397,8 +397,8 @@ export const updateEvent = async (req, res) => {
 
     if (
       updates.availableTickets !== undefined &&
-      updates.totalTickets === undefined &&
-      updates.availableTickets > oldTotal - soldTickets
+      updates.availableTickets >
+        (updates.totalTickets ?? oldTotal) - soldTickets
     ) {
       return res.status(400).json({
         success: false,
