@@ -540,3 +540,107 @@ describe("DELETE /api/events/:id", () => {
     expect(response.statusCode).toBe(404);
   });
 });
+
+/* book ticket */
+
+describe("POST /api/events/:id/book", () => {
+  let event;
+
+  beforeEach(async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+
+    event = await Event.create({
+      ...validEvent,
+      eventDate: new Date(Date.now() + 86400000),
+      availableTickets: 10,
+      totalTickets: 10,
+      createdBy: admin._id,
+    });
+  });
+
+  it("should book tickets successfully", async () => {
+    const response = await request(app)
+      .post(`/api/events/${event._id}/book`)
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ tickets: 2 });
+
+    expect(response.statusCode).toBe(201);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.booking.tickets).toBe(2);
+    expect(response.body.data.booking.totalPrice).toBe(event.ticketPrice * 2);
+    expect(response.body.data.booking.status).toBe("confirmed");
+
+    const updatedEvent = await Event.findById(event._id);
+    expect(updatedEvent.availableTickets).toBe(8);
+  });
+
+  it("should return 401 if token is missing", async () => {
+    const response = await request(app)
+      .post(`/api/events/${event._id}/book`)
+      .send({ tickets: 2 });
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it("should return 400 for an invalid event ID", async () => {
+    const response = await request(app)
+      .post("/api/events/invalid-id/book")
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ tickets: 2 });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  it("should return 404 if the event does not exist", async () => {
+    const nonExistingId = new mongoose.Types.ObjectId();
+
+    const response = await request(app)
+      .post(`/api/events/${nonExistingId}/book`)
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ tickets: 2 });
+
+    expect(response.statusCode).toBe(404);
+  });
+
+  it.each([0, -1, 1.5, "2"])(
+    "should reject invalid ticket count: %s",
+    async (tickets) => {
+      const response = await request(app)
+        .post(`/api/events/${event._id}/book`)
+        .set("Authorization", `Bearer ${userToken}`)
+        .send({ tickets });
+
+      expect(response.statusCode).toBe(400);
+
+      const unchangedEvent = await Event.findById(event._id);
+      expect(unchangedEvent.availableTickets).toBe(10);
+    },
+  );
+
+  it("should reject booking more tickets than available", async () => {
+    const response = await request(app)
+      .post(`/api/events/${event._id}/book`)
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ tickets: 11 });
+
+    expect(response.statusCode).toBe(400);
+
+    const unchangedEvent = await Event.findById(event._id);
+    expect(unchangedEvent.availableTickets).toBe(10);
+  });
+
+  it("should reject booking a past event", async () => {
+    event.eventDate = new Date(Date.now() - 86400000);
+    await event.save();
+
+    const response = await request(app)
+      .post(`/api/events/${event._id}/book`)
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ tickets: 2 });
+
+    expect(response.statusCode).toBe(400);
+
+    const unchangedEvent = await Event.findById(event._id);
+    expect(unchangedEvent.availableTickets).toBe(10);
+  });
+});
