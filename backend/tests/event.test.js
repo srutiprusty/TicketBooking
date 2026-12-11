@@ -405,3 +405,80 @@ describe("GET /api/events/:id", () => {
     expect(response.body.success).toBe(false);
   });
 });
+
+/* update event */
+
+describe("PUT /api/events/:id", () => {
+  let event;
+
+  beforeEach(async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+
+    event = await Event.create({
+      ...validEvent,
+      availableTickets: validEvent.totalTickets,
+      createdBy: admin._id,
+    });
+  });
+
+  it("should update an event successfully when requested by admin", async () => {
+    const response = await request(app)
+      .put(`/api/events/${event._id}`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        title: "Updated Tech Conference",
+        ticketPrice: 700,
+      });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.event.title).toBe("Updated Tech Conference");
+    expect(response.body.data.event.ticketPrice).toBe(700);
+  });
+
+  it("should return 401 if token is missing", async () => {
+    const response = await request(app)
+      .put(`/api/events/${event._id}`)
+      .send({ title: "Updated Event" });
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it("should return 403 if a normal user tries to update an event", async () => {
+    const response = await request(app)
+      .put(`/api/events/${event._id}`)
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ title: "Updated Event" });
+
+    expect(response.statusCode).toBe(403);
+  });
+
+  it("should return 400 for an invalid event ID", async () => {
+    const response = await request(app)
+      .put("/api/events/invalid-id")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ title: "Updated Event" });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  it("should return 404 if event does not exist", async () => {
+    const nonExistingId = new mongoose.Types.ObjectId();
+
+    const response = await request(app)
+      .put(`/api/events/${nonExistingId}`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ title: "Updated Event" });
+
+    expect(response.statusCode).toBe(404);
+  });
+
+  it("should return 400 for an invalid ticket price", async () => {
+    const response = await request(app)
+      .put(`/api/events/${event._id}`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ ticketPrice: -100 });
+
+    expect(response.statusCode).toBe(400);
+  });
+});
