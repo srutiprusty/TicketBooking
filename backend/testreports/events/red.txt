@@ -348,3 +348,90 @@ Tests:       6 failed, 10 passed, 16 total
 Snapshots:   0 total
 Time:        3.314 s, estimated 4 s
 Ran all test suites matching tests/event.test.js.
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/event.test.js
+
+(node:23904) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/event.test.js
+  POST /api/events
+    √ should create an event successfully when requested by admin (167 ms)
+    √ should return 401 if token is missing (29 ms)
+    √ should return 403 if a normal user tries to create an event (41 ms)
+    √ should return 400 if required fields are missing (40 ms)
+    √ should return 400 for an invalid event date (36 ms)
+    √ should return 400 if ticket price is negative (31 ms)
+    √ should return 409 if event code already exists (69 ms)
+  GET /api/events
+    √ should return all upcoming events (65 ms)
+    √ should not return past events (57 ms)
+    √ should return an empty array when no upcoming events exist (30 ms)
+  GET /api/events/search
+    √ should search events by name (55 ms)
+    √ should search events by venue (50 ms)
+    √ should filter events by category (65 ms)
+    √ should filter events by date range (49 ms)
+    √ should filter events by price range (52 ms)
+    √ should support multiple search filters together (47 ms)
+  GET /api/events/:id
+    × should return event details for a valid event ID (45 ms)
+    × should return 400 for an invalid event ID (21 ms)
+    × should return 404 if event does not exist (21 ms)
+
+  ● GET /api/events/:id › should return event details for a valid event ID
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 384 |[39m     [36mconst[39m response [33m=[39m [36mawait[39m request(app)[33m.[39m[36mget[39m([32m`/api/events/${event._id}`[39m)[33m;[39m
+     [90m 385 |[39m
+    [31m[1m>[22m[39m[90m 386 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 387 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m 388 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevent[33m.[39mtitle)[33m.[39mtoBe(validEvent[33m.[39mtitle)[33m;[39m
+     [90m 389 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevent[33m.[39meventCode)[33m.[39mtoBe(validEvent[33m.[39meventCode)[33m;[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:386:33)
+
+  ● GET /api/events/:id › should return 400 for an invalid event ID
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 393 |[39m     [36mconst[39m response [33m=[39m [36mawait[39m request(app)[33m.[39m[36mget[39m([32m"/api/events/invalid-id"[39m)[33m;[39m
+     [90m 394 |[39m
+    [31m[1m>[22m[39m[90m 395 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 396 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m 397 |[39m   })[33m;[39m
+     [90m 398 |[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:395:33)
+
+  ● GET /api/events/:id › should return 404 if event does not exist
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: undefined
+
+    [0m [90m 403 |[39m
+     [90m 404 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m404[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 405 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mfalse[39m)[33m;[39m
+     [90m     |[39m                                   [31m[1m^[22m[39m
+     [90m 406 |[39m   })[33m;[39m
+     [90m 407 |[39m })[33m;[39m
+     [90m 408 |[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:405:35)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 16 passed, 19 total
+Snapshots:   0 total
+Time:        4.046 s, estimated 5 s
+Ran all test suites matching tests/event.test.js.

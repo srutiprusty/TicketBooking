@@ -55,6 +55,7 @@ beforeEach(async () => {
   userToken = generateAuthToken(user);
 });
 
+/* create event by admin */
 describe("POST /api/events", () => {
   // Test 1: Admin can create an event
   it("should create an event successfully when requested by admin", async () => {
@@ -148,6 +149,7 @@ describe("POST /api/events", () => {
   });
 });
 
+/* Get all upcomingevent details */
 describe("GET /api/events", () => {
   it("should return all upcoming events", async () => {
     const admin = await User.findOne({ email: "admin@example.com" });
@@ -205,6 +207,7 @@ describe("GET /api/events", () => {
   });
 });
 
+/* Get event details by search */
 describe("GET /api/events/search", () => {
   it("should search events by name", async () => {
     const admin = await User.findOne({ email: "admin@example.com" });
@@ -363,5 +366,42 @@ describe("GET /api/events/search", () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.body.data.events).toHaveLength(1);
+  });
+});
+
+/* Get event details by ID */
+
+describe("GET /api/events/:id", () => {
+  it("should return event details for a valid event ID", async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+
+    const event = await Event.create({
+      ...validEvent,
+      availableTickets: validEvent.totalTickets,
+      createdBy: admin._id,
+    });
+
+    const response = await request(app).get(`/api/events/${event._id}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.event.title).toBe(validEvent.title);
+    expect(response.body.data.event.eventCode).toBe(validEvent.eventCode);
+  });
+
+  it("should return 400 for an invalid event ID", async () => {
+    const response = await request(app).get("/api/events/invalid-id");
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.success).toBe(false);
+  });
+
+  it("should return 404 if event does not exist", async () => {
+    const nonExistingId = new mongoose.Types.ObjectId();
+
+    const response = await request(app).get(`/api/events/${nonExistingId}`);
+
+    expect(response.statusCode).toBe(404);
+    expect(response.body.success).toBe(false);
   });
 });
