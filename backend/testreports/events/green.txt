@@ -1,0 +1,21 @@
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/event.test.js
+
+(node:7264) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/event.test.js
+  POST /api/events
+    √ should create an event successfully when requested by admin (114 ms)
+    √ should return 401 if token is missing (31 ms)
+    √ should return 403 if a normal user tries to create an event (24 ms)
+    √ should return 400 if required fields are missing (28 ms)
+    √ should return 400 for an invalid event date (23 ms)
+    √ should return 400 if ticket price is negative (21 ms)
+    √ should return 409 if event code already exists (44 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        2.767 s, estimated 5 s
+Ran all test suites matching tests/event.test.js.
