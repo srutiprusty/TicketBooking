@@ -110,3 +110,23 @@ export const createEvent = async (req, res) => {
     });
   }
 };
+
+export const getUpcomingEvents = async (req, res) => {
+  try {
+    const events = await Event.find({
+      eventDate: { $gte: new Date() },
+    }).sort({ eventDate: 1 });
+
+    return res.status(200).json({
+      success: true,
+      data: { events },
+    });
+  } catch (error) {
+    console.error("Get Events Error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while fetching events.",
+    });
+  }
+};
