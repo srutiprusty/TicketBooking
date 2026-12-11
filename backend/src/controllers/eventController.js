@@ -486,8 +486,17 @@ export const addSeats = async (req, res) => {
         message: "Seats must be a positive whole number.",
       });
     }
-
-    const event = await Event.findById(id);
+    //prevent racing while admin requests overwriting on each other's seat additions.
+    const event = await Event.findByIdAndUpdate(
+      id,
+      {
+        $inc: {
+          totalTickets: seats,
+          availableTickets: seats,
+        },
+      },
+      { new: true, runValidators: true },
+    );
 
     if (!event) {
       return res.status(404).json({
@@ -495,11 +504,6 @@ export const addSeats = async (req, res) => {
         message: "Event not found.",
       });
     }
-
-    event.totalTickets += seats;
-    event.availableTickets += seats;
-
-    await event.save();
 
     return res.status(200).json({
       success: true,
