@@ -286,3 +286,148 @@ export const getEventById = async (req, res) => {
     });
   }
 };
+
+export const updateEvent = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid event ID.",
+      });
+    }
+
+    const allowedFields = [
+      "title",
+      "description",
+      "category",
+      "venue",
+      "eventDate",
+      "ticketPrice",
+      "totalTickets",
+      "availableTickets",
+    ];
+
+    const updates = {};
+
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updates[field] = req.body[field];
+      }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Provide at least one valid field to update.",
+      });
+    }
+
+    if (
+      updates.ticketPrice !== undefined &&
+      (typeof updates.ticketPrice !== "number" || updates.ticketPrice < 0)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Ticket price must be a non-negative number.",
+      });
+    }
+
+    if (
+      updates.totalTickets !== undefined &&
+      (!Number.isInteger(updates.totalTickets) || updates.totalTickets < 1)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Total tickets must be a positive integer.",
+      });
+    }
+
+    if (
+      updates.availableTickets !== undefined &&
+      (!Number.isInteger(updates.availableTickets) ||
+        updates.availableTickets < 0)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Available tickets must be a non-negative integer.",
+      });
+    }
+
+    if (updates.eventDate !== undefined) {
+      const date = new Date(updates.eventDate);
+
+      if (isNaN(date.getTime())) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid event date.",
+        });
+      }
+
+      updates.eventDate = date;
+    }
+
+    const event = await Event.findById(id);
+
+    if (!event) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found.",
+      });
+    }
+
+    // Keep ticket counts consistent.
+    const oldTotal = event.totalTickets;
+    const oldAvailable = event.availableTickets;
+    const soldTickets = oldTotal - oldAvailable;
+
+    if (updates.totalTickets !== undefined) {
+      if (updates.totalTickets < soldTickets) {
+        return res.status(400).json({
+          success: false,
+          message: "Total tickets cannot be less than tickets already sold.",
+        });
+      }
+
+      if (updates.availableTickets === undefined) {
+        updates.availableTickets = updates.totalTickets - soldTickets;
+      }
+    }
+
+    if (
+      updates.availableTickets !== undefined &&
+      updates.totalTickets === undefined &&
+      updates.availableTickets > oldTotal - soldTickets
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Available tickets cannot exceed the unsold ticket capacity.",
+      });
+    }
+
+    Object.assign(event, updates);
+
+    await event.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Event updated successfully.",
+      data: { event },
+    });
+  } catch (error) {
+    console.error("Update Event Error:", error.message);
+
+    if (error.name === "ValidationError" || error.name === "CastError") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid event details.",
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while updating event.",
+    });
+  }
+};

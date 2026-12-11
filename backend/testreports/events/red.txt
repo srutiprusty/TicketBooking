@@ -435,3 +435,131 @@ Tests:       3 failed, 16 passed, 19 total
 Snapshots:   0 total
 Time:        4.046 s, estimated 5 s
 Ran all test suites matching tests/event.test.js.
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/event.test.js
+
+(node:11084) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/event.test.js
+  POST /api/events
+    √ should create an event successfully when requested by admin (124 ms)
+    √ should return 401 if token is missing (32 ms)
+    √ should return 403 if a normal user tries to create an event (44 ms)
+    √ should return 400 if required fields are missing (52 ms)
+    √ should return 400 for an invalid event date (55 ms)
+    √ should return 400 if ticket price is negative (38 ms)
+    √ should return 409 if event code already exists (67 ms)
+  GET /api/events
+    √ should return all upcoming events (55 ms)
+    √ should not return past events (67 ms)
+    √ should return an empty array when no upcoming events exist (30 ms)
+  GET /api/events/search
+    √ should search events by name (48 ms)
+    √ should search events by venue (58 ms)
+    √ should filter events by category (78 ms)
+    √ should filter events by date range (54 ms)
+    √ should filter events by price range (64 ms)
+    √ should support multiple search filters together (56 ms)
+  GET /api/events/:id
+    √ should return event details for a valid event ID (46 ms)
+    √ should return 400 for an invalid event ID (26 ms)
+    √ should return 404 if event does not exist (36 ms)
+  PUT /api/events/:id
+    × should update an event successfully when requested by admin (45 ms)
+    × should return 401 if token is missing (37 ms)
+    × should return 403 if a normal user tries to update an event (40 ms)
+    × should return 400 for an invalid event ID (37 ms)
+    √ should return 404 if event does not exist (37 ms)
+    × should return 400 for an invalid ticket price (36 ms)
+
+  ● PUT /api/events/:id › should update an event successfully when requested by admin
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 431 |[39m       })[33m;[39m
+     [90m 432 |[39m
+    [31m[1m>[22m[39m[90m 433 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 434 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m 435 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevent[33m.[39mtitle)[33m.[39mtoBe([32m"Updated Tech Conference"[39m)[33m;[39m
+     [90m 436 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevent[33m.[39mticketPrice)[33m.[39mtoBe([35m700[39m)[33m;[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:433:33)
+
+  ● PUT /api/events/:id › should return 401 if token is missing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 404
+
+    [0m [90m 442 |[39m       [33m.[39msend({ title[33m:[39m [32m"Updated Event"[39m })[33m;[39m
+     [90m 443 |[39m
+    [31m[1m>[22m[39m[90m 444 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m401[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 445 |[39m   })[33m;[39m
+     [90m 446 |[39m
+     [90m 447 |[39m   it([32m"should return 403 if a normal user tries to update an event"[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/event.test.js:444:33)
+
+  ● PUT /api/events/:id › should return 403 if a normal user tries to update an event
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+    [0m [90m 451 |[39m       [33m.[39msend({ title[33m:[39m [32m"Updated Event"[39m })[33m;[39m
+     [90m 452 |[39m
+    [31m[1m>[22m[39m[90m 453 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m403[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 454 |[39m   })[33m;[39m
+     [90m 455 |[39m
+     [90m 456 |[39m   it([32m"should return 400 for an invalid event ID"[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/event.test.js:453:33)
+
+  ● PUT /api/events/:id › should return 400 for an invalid event ID
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 460 |[39m       [33m.[39msend({ title[33m:[39m [32m"Updated Event"[39m })[33m;[39m
+     [90m 461 |[39m
+    [31m[1m>[22m[39m[90m 462 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 463 |[39m   })[33m;[39m
+     [90m 464 |[39m
+     [90m 465 |[39m   it([32m"should return 404 if event does not exist"[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/event.test.js:462:33)
+
+  ● PUT /api/events/:id › should return 400 for an invalid ticket price
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 480 |[39m       [33m.[39msend({ ticketPrice[33m:[39m [33m-[39m[35m100[39m })[33m;[39m
+     [90m 481 |[39m
+    [31m[1m>[22m[39m[90m 482 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 483 |[39m   })[33m;[39m
+     [90m 484 |[39m })[33m;[39m
+     [90m 485 |[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:482:33)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 20 passed, 25 total
+Snapshots:   0 total
+Time:        4.651 s, estimated 10 s
+Ran all test suites matching tests/event.test.js.

@@ -112,3 +112,46 @@ Tests:       19 passed, 19 total
 Snapshots:   0 total
 Time:        3.469 s, estimated 5 s
 Ran all test suites matching tests/event.test.js.
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/event.test.js
+
+(node:23108) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/event.test.js
+  POST /api/events
+    √ should create an event successfully when requested by admin (157 ms)
+    √ should return 401 if token is missing (35 ms)
+    √ should return 403 if a normal user tries to create an event (42 ms)
+    √ should return 400 if required fields are missing (42 ms)
+    √ should return 400 for an invalid event date (37 ms)
+    √ should return 400 if ticket price is negative (30 ms)
+    √ should return 409 if event code already exists (68 ms)
+  GET /api/events
+    √ should return all upcoming events (70 ms)
+    √ should not return past events (57 ms)
+    √ should return an empty array when no upcoming events exist (30 ms)
+  GET /api/events/search
+    √ should search events by name (49 ms)
+    √ should search events by venue (52 ms)
+    √ should filter events by category (54 ms)
+    √ should filter events by date range (53 ms)
+    √ should filter events by price range (57 ms)
+    √ should support multiple search filters together (50 ms)
+  GET /api/events/:id
+    √ should return event details for a valid event ID (51 ms)
+    √ should return 400 for an invalid event ID (26 ms)
+    √ should return 404 if event does not exist (30 ms)
+  PUT /api/events/:id
+    √ should update an event successfully when requested by admin (63 ms)
+    √ should return 401 if token is missing (50 ms)
+    √ should return 403 if a normal user tries to update an event (90 ms)
+    √ should return 400 for an invalid event ID (98 ms)
+    √ should return 404 if event does not exist (80 ms)
+    √ should return 400 for an invalid ticket price (65 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       25 passed, 25 total
+Snapshots:   0 total
+Time:        4.989 s, estimated 5 s
+Ran all test suites matching tests/event.test.js.
