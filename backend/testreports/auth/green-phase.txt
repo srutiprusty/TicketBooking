@@ -1,0 +1,21 @@
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/auth.test.js
+
+(node:18516) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/auth.test.js
+  POST /api/auth/register
+    √ should register a new user successfully (296 ms)
+    √ should return 400 if required fields are missing (10 ms)
+    √ should return 400 for an invalid email (10 ms)
+    √ should return 400 if password is shorter than 8 characters (9 ms)
+    √ should return 409 if email is already registered (124 ms)
+    √ should not return the password in the response (120 ms)
+    √ should not store the password as plain text (142 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        3.514 s, estimated 4 s
+Ran all test suites matching tests/auth.test.js.
