@@ -644,3 +644,85 @@ describe("POST /api/events/:id/book", () => {
     expect(unchangedEvent.availableTickets).toBe(10);
   });
 });
+
+/* add seats */
+describe("POST /api/events/:id/add-seats", () => {
+  let event;
+
+  beforeEach(async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+
+    event = await Event.create({
+      ...validEvent,
+      eventDate: new Date(Date.now() + 86400000),
+      totalTickets: 100,
+      availableTickets: 80,
+      createdBy: admin._id,
+    });
+  });
+
+  it("should add seats successfully when requested by admin", async () => {
+    const response = await request(app)
+      .post(`/api/events/${event._id}/add-seats`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ seats: 50 });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.event.totalTickets).toBe(150);
+    expect(response.body.data.event.availableTickets).toBe(130);
+  });
+
+  it("should return 401 if token is missing", async () => {
+    const response = await request(app)
+      .post(`/api/events/${event._id}/add-seats`)
+      .send({ seats: 50 });
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it("should return 403 if a normal user tries to add seats", async () => {
+    const response = await request(app)
+      .post(`/api/events/${event._id}/add-seats`)
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ seats: 50 });
+
+    expect(response.statusCode).toBe(403);
+  });
+
+  it("should return 400 for an invalid event ID", async () => {
+    const response = await request(app)
+      .post("/api/events/invalid-id/add-seats")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ seats: 50 });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  it("should return 404 if event does not exist", async () => {
+    const nonExistingId = new mongoose.Types.ObjectId();
+
+    const response = await request(app)
+      .post(`/api/events/${nonExistingId}/add-seats`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ seats: 50 });
+
+    expect(response.statusCode).toBe(404);
+  });
+
+  it.each([0, -1, 1.5, "50"])(
+    "should reject invalid seat count: %s",
+    async (seats) => {
+      const response = await request(app)
+        .post(`/api/events/${event._id}/add-seats`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ seats });
+
+      expect(response.statusCode).toBe(400);
+
+      const unchangedEvent = await Event.findById(event._id);
+      expect(unchangedEvent.totalTickets).toBe(100);
+      expect(unchangedEvent.availableTickets).toBe(80);
+    },
+  );
+});

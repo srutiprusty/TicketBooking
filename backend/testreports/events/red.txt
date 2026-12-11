@@ -893,3 +893,211 @@ Tests:       9 failed, 31 passed, 40 total
 Snapshots:   0 total
 Time:        5.317 s, estimated 15 s
 Ran all test suites matching tests/event.test.js.
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/event.test.js
+
+(node:1744) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1744) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:1744) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+FAIL tests/event.test.js
+  POST /api/events
+    √ should create an event successfully when requested by admin (125 ms)
+    √ should return 401 if token is missing (24 ms)
+    √ should return 403 if a normal user tries to create an event (26 ms)
+    √ should return 400 if required fields are missing (26 ms)
+    √ should return 400 for an invalid event date (28 ms)
+    √ should return 400 if ticket price is negative (25 ms)
+    √ should return 409 if event code already exists (51 ms)
+  GET /api/events
+    √ should return all upcoming events (51 ms)
+    √ should not return past events (43 ms)
+    √ should return an empty array when no upcoming events exist (23 ms)
+  GET /api/events/search
+    √ should search events by name (41 ms)
+    √ should search events by venue (38 ms)
+    √ should filter events by category (45 ms)
+    √ should filter events by date range (63 ms)
+    √ should filter events by price range (68 ms)
+    √ should support multiple search filters together (81 ms)
+  GET /api/events/:id
+    √ should return event details for a valid event ID (52 ms)
+    √ should return 400 for an invalid event ID (30 ms)
+    √ should return 404 if event does not exist (32 ms)
+  PUT /api/events/:id
+    √ should update an event successfully when requested by admin (68 ms)
+    √ should return 401 if token is missing (52 ms)
+    √ should return 403 if a normal user tries to update an event (51 ms)
+    √ should return 400 for an invalid event ID (58 ms)
+    √ should return 404 if event does not exist (80 ms)
+    √ should return 400 for an invalid ticket price (78 ms)
+  DELETE /api/events/:id
+    √ should delete an event successfully when requested by admin (55 ms)
+    √ should return 401 if token is missing (38 ms)
+    √ should return 403 if a normal user tries to delete an event (46 ms)
+    √ should return 400 for an invalid event ID (42 ms)
+    √ should return 404 if event does not exist (47 ms)
+  POST /api/events/:id/book
+    √ should book tickets successfully (74 ms)
+    √ should return 401 if token is missing (70 ms)
+    √ should return 400 for an invalid event ID (61 ms)
+    √ should return 404 if the event does not exist (67 ms)
+    √ should reject invalid ticket count: 0 (73 ms)
+    √ should reject invalid ticket count: -1 (52 ms)
+    √ should reject invalid ticket count: 1.5 (49 ms)
+    √ should reject invalid ticket count: 2 (52 ms)
+    √ should reject booking more tickets than available (51 ms)
+    √ should reject booking a past event (56 ms)
+  POST /api/events/:id/add-seats
+    × should add seats successfully when requested by admin (49 ms)
+    × should return 401 if token is missing (52 ms)
+    × should return 403 if a normal user tries to add seats (50 ms)
+    × should return 400 for an invalid event ID (50 ms)
+    √ should return 404 if event does not exist (45 ms)
+    × should reject invalid seat count: 0 (40 ms)
+    × should reject invalid seat count: -1 (41 ms)
+    × should reject invalid seat count: 1.5 (35 ms)
+    × should reject invalid seat count: 50 (34 ms)
+
+  ● POST /api/events/:id/add-seats › should add seats successfully when requested by admin
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 668 |[39m       [33m.[39msend({ seats[33m:[39m [35m50[39m })[33m;[39m
+     [90m 669 |[39m
+    [31m[1m>[22m[39m[90m 670 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 671 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m 672 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevent[33m.[39mtotalTickets)[33m.[39mtoBe([35m150[39m)[33m;[39m
+     [90m 673 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mevent[33m.[39mavailableTickets)[33m.[39mtoBe([35m130[39m)[33m;[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:670:33)
+
+  ● POST /api/events/:id/add-seats › should return 401 if token is missing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 404
+
+    [0m [90m 679 |[39m       [33m.[39msend({ seats[33m:[39m [35m50[39m })[33m;[39m
+     [90m 680 |[39m
+    [31m[1m>[22m[39m[90m 681 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m401[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 682 |[39m   })[33m;[39m
+     [90m 683 |[39m
+     [90m 684 |[39m   it([32m"should return 403 if a normal user tries to add seats"[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/event.test.js:681:33)
+
+  ● POST /api/events/:id/add-seats › should return 403 if a normal user tries to add seats
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+    [0m [90m 688 |[39m       [33m.[39msend({ seats[33m:[39m [35m50[39m })[33m;[39m
+     [90m 689 |[39m
+    [31m[1m>[22m[39m[90m 690 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m403[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 691 |[39m   })[33m;[39m
+     [90m 692 |[39m
+     [90m 693 |[39m   it([32m"should return 400 for an invalid event ID"[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/event.test.js:690:33)
+
+  ● POST /api/events/:id/add-seats › should return 400 for an invalid event ID
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 697 |[39m       [33m.[39msend({ seats[33m:[39m [35m50[39m })[33m;[39m
+     [90m 698 |[39m
+    [31m[1m>[22m[39m[90m 699 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 700 |[39m   })[33m;[39m
+     [90m 701 |[39m
+     [90m 702 |[39m   it([32m"should return 404 if event does not exist"[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/event.test.js:699:33)
+
+  ● POST /api/events/:id/add-seats › should reject invalid seat count: 0
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 719 |[39m         [33m.[39msend({ seats })[33m;[39m
+     [90m 720 |[39m
+    [31m[1m>[22m[39m[90m 721 |[39m       expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                                   [31m[1m^[22m[39m
+     [90m 722 |[39m
+     [90m 723 |[39m       [36mconst[39m unchangedEvent [33m=[39m [36mawait[39m [33mEvent[39m[33m.[39mfindById(event[33m.[39m_id)[33m;[39m
+     [90m 724 |[39m       expect(unchangedEvent[33m.[39mtotalTickets)[33m.[39mtoBe([35m100[39m)[33m;[39m[0m
+
+      at tests/event.test.js:721:35
+
+  ● POST /api/events/:id/add-seats › should reject invalid seat count: -1
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 719 |[39m         [33m.[39msend({ seats })[33m;[39m
+     [90m 720 |[39m
+    [31m[1m>[22m[39m[90m 721 |[39m       expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                                   [31m[1m^[22m[39m
+     [90m 722 |[39m
+     [90m 723 |[39m       [36mconst[39m unchangedEvent [33m=[39m [36mawait[39m [33mEvent[39m[33m.[39mfindById(event[33m.[39m_id)[33m;[39m
+     [90m 724 |[39m       expect(unchangedEvent[33m.[39mtotalTickets)[33m.[39mtoBe([35m100[39m)[33m;[39m[0m
+
+      at tests/event.test.js:721:35
+
+  ● POST /api/events/:id/add-seats › should reject invalid seat count: 1.5
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 719 |[39m         [33m.[39msend({ seats })[33m;[39m
+     [90m 720 |[39m
+    [31m[1m>[22m[39m[90m 721 |[39m       expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                                   [31m[1m^[22m[39m
+     [90m 722 |[39m
+     [90m 723 |[39m       [36mconst[39m unchangedEvent [33m=[39m [36mawait[39m [33mEvent[39m[33m.[39mfindById(event[33m.[39m_id)[33m;[39m
+     [90m 724 |[39m       expect(unchangedEvent[33m.[39mtotalTickets)[33m.[39mtoBe([35m100[39m)[33m;[39m[0m
+
+      at tests/event.test.js:721:35
+
+  ● POST /api/events/:id/add-seats › should reject invalid seat count: 50
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 719 |[39m         [33m.[39msend({ seats })[33m;[39m
+     [90m 720 |[39m
+    [31m[1m>[22m[39m[90m 721 |[39m       expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                                   [31m[1m^[22m[39m
+     [90m 722 |[39m
+     [90m 723 |[39m       [36mconst[39m unchangedEvent [33m=[39m [36mawait[39m [33mEvent[39m[33m.[39mfindById(event[33m.[39m_id)[33m;[39m
+     [90m 724 |[39m       expect(unchangedEvent[33m.[39mtotalTickets)[33m.[39mtoBe([35m100[39m)[33m;[39m[0m
+
+      at tests/event.test.js:721:35
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 41 passed, 49 total
+Snapshots:   0 total
+Time:        4.754 s, estimated 7 s
+Ran all test suites matching tests/event.test.js.
