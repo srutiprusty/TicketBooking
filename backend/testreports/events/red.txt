@@ -563,3 +563,120 @@ Tests:       5 failed, 20 passed, 25 total
 Snapshots:   0 total
 Time:        4.651 s, estimated 10 s
 Ran all test suites matching tests/event.test.js.
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/event.test.js
+
+(node:15044) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/event.test.js
+  POST /api/events
+    √ should create an event successfully when requested by admin (129 ms)
+    √ should return 401 if token is missing (25 ms)
+    √ should return 403 if a normal user tries to create an event (30 ms)
+    √ should return 400 if required fields are missing (35 ms)
+    √ should return 400 for an invalid event date (34 ms)
+    √ should return 400 if ticket price is negative (27 ms)
+    √ should return 409 if event code already exists (60 ms)
+  GET /api/events
+    √ should return all upcoming events (50 ms)
+    √ should not return past events (35 ms)
+    √ should return an empty array when no upcoming events exist (21 ms)
+  GET /api/events/search
+    √ should search events by name (38 ms)
+    √ should search events by venue (35 ms)
+    √ should filter events by category (39 ms)
+    √ should filter events by date range (36 ms)
+    √ should filter events by price range (38 ms)
+    √ should support multiple search filters together (37 ms)
+  GET /api/events/:id
+    √ should return event details for a valid event ID (36 ms)
+    √ should return 400 for an invalid event ID (19 ms)
+    √ should return 404 if event does not exist (21 ms)
+  PUT /api/events/:id
+    √ should update an event successfully when requested by admin (46 ms)
+    √ should return 401 if token is missing (34 ms)
+    √ should return 403 if a normal user tries to update an event (46 ms)
+    √ should return 400 for an invalid event ID (34 ms)
+    √ should return 404 if event does not exist (38 ms)
+    √ should return 400 for an invalid ticket price (37 ms)
+  DELETE /api/events/:id
+    × should delete an event successfully when requested by admin (36 ms)
+    × should return 401 if token is missing (33 ms)
+    × should return 403 if a normal user tries to delete an event (32 ms)
+    × should return 400 for an invalid event ID (32 ms)
+    √ should return 404 if event does not exist (31 ms)
+
+  ● DELETE /api/events/:id › should delete an event successfully when requested by admin
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 504 |[39m       [33m.[39m[36mset[39m([32m"Authorization"[39m[33m,[39m [32m`Bearer ${adminToken}`[39m)[33m;[39m
+     [90m 505 |[39m
+    [31m[1m>[22m[39m[90m 506 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 507 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m 508 |[39m     expect([36mawait[39m [33mEvent[39m[33m.[39mfindById(event[33m.[39m_id))[33m.[39mtoBeNull()[33m;[39m
+     [90m 509 |[39m   })[33m;[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:506:33)
+
+  ● DELETE /api/events/:id › should return 401 if token is missing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 404
+
+    [0m [90m 512 |[39m     [36mconst[39m response [33m=[39m [36mawait[39m request(app)[33m.[39m[36mdelete[39m([32m`/api/events/${event._id}`[39m)[33m;[39m
+     [90m 513 |[39m
+    [31m[1m>[22m[39m[90m 514 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m401[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 515 |[39m   })[33m;[39m
+     [90m 516 |[39m
+     [90m 517 |[39m   it([32m"should return 403 if a normal user tries to delete an event"[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/event.test.js:514:33)
+
+  ● DELETE /api/events/:id › should return 403 if a normal user tries to delete an event
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+    [0m [90m 520 |[39m       [33m.[39m[36mset[39m([32m"Authorization"[39m[33m,[39m [32m`Bearer ${userToken}`[39m)[33m;[39m
+     [90m 521 |[39m
+    [31m[1m>[22m[39m[90m 522 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m403[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 523 |[39m   })[33m;[39m
+     [90m 524 |[39m
+     [90m 525 |[39m   it([32m"should return 400 for an invalid event ID"[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/event.test.js:522:33)
+
+  ● DELETE /api/events/:id › should return 400 for an invalid event ID
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 528 |[39m       [33m.[39m[36mset[39m([32m"Authorization"[39m[33m,[39m [32m`Bearer ${adminToken}`[39m)[33m;[39m
+     [90m 529 |[39m
+    [31m[1m>[22m[39m[90m 530 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 531 |[39m   })[33m;[39m
+     [90m 532 |[39m
+     [90m 533 |[39m   it([32m"should return 404 if event does not exist"[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/event.test.js:530:33)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 26 passed, 30 total
+Snapshots:   0 total
+Time:        3.692 s, estimated 5 s
+Ran all test suites matching tests/event.test.js.

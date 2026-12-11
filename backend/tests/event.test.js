@@ -482,3 +482,61 @@ describe("PUT /api/events/:id", () => {
     expect(response.statusCode).toBe(400);
   });
 });
+
+/* delete */
+
+describe("DELETE /api/events/:id", () => {
+  let event;
+
+  beforeEach(async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+
+    event = await Event.create({
+      ...validEvent,
+      availableTickets: validEvent.totalTickets,
+      createdBy: admin._id,
+    });
+  });
+
+  it("should delete an event successfully when requested by admin", async () => {
+    const response = await request(app)
+      .delete(`/api/events/${event._id}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(await Event.findById(event._id)).toBeNull();
+  });
+
+  it("should return 401 if token is missing", async () => {
+    const response = await request(app).delete(`/api/events/${event._id}`);
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it("should return 403 if a normal user tries to delete an event", async () => {
+    const response = await request(app)
+      .delete(`/api/events/${event._id}`)
+      .set("Authorization", `Bearer ${userToken}`);
+
+    expect(response.statusCode).toBe(403);
+  });
+
+  it("should return 400 for an invalid event ID", async () => {
+    const response = await request(app)
+      .delete("/api/events/invalid-id")
+      .set("Authorization", `Bearer ${adminToken}`);
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  it("should return 404 if event does not exist", async () => {
+    const nonExistingId = new mongoose.Types.ObjectId();
+
+    const response = await request(app)
+      .delete(`/api/events/${nonExistingId}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+
+    expect(response.statusCode).toBe(404);
+  });
+});
