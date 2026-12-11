@@ -1,4 +1,5 @@
 import Event from "../models/EventModel.js";
+import mongoose from "mongoose";
 
 export const createEvent = async (req, res) => {
   try {
@@ -247,6 +248,41 @@ export const searchEvents = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Server error while searching events.",
+    });
+  }
+};
+
+export const getEventById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Validate MongoDB ObjectId
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid event ID.",
+      });
+    }
+
+    const event = await Event.findById(id);
+
+    if (!event) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: { event },
+    });
+  } catch (error) {
+    console.error("Get Event Error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while fetching event.",
     });
   }
 };
