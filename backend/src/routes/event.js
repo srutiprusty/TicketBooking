@@ -6,6 +6,7 @@ import {
   getEventById,
   updateEvent,
   deleteEvent,
+  addSeats,
 } from "../controllers/eventController.js";
 import { protect, adminOnly } from "../middleware/authMiddleware.js";
 import { bookEvent } from "../controllers/bookingController.js";
@@ -19,6 +20,6 @@ eventRouter.get("/:id", getEventById);
 
 eventRouter.put("/:id", protect, adminOnly, updateEvent);
 eventRouter.delete("/:id", protect, adminOnly, deleteEvent);
-
+eventRouter.post("/:id/add-seats", protect, adminOnly, addSeats);
 eventRouter.post("/:id/book", protect, bookEvent);
 export default eventRouter;

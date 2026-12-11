@@ -467,3 +467,51 @@ export const deleteEvent = async (req, res) => {
     });
   }
 };
+
+export const addSeats = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { seats } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid event ID.",
+      });
+    }
+
+    if (!Number.isInteger(seats) || seats < 1) {
+      return res.status(400).json({
+        success: false,
+        message: "Seats must be a positive whole number.",
+      });
+    }
+
+    const event = await Event.findById(id);
+
+    if (!event) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found.",
+      });
+    }
+
+    event.totalTickets += seats;
+    event.availableTickets += seats;
+
+    await event.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Seats added successfully.",
+      data: { event },
+    });
+  } catch (error) {
+    console.error("Add Seats Error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while adding seats.",
+    });
+  }
+};
