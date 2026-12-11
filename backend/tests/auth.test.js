@@ -111,3 +111,61 @@ describe("POST /api/auth/register", () => {
     expect(savedUser.password).not.toBe(validUser.password);
   });
 });
+
+describe("POST /api/auth/login", () => {
+  beforeEach(async () => {
+    await request(app).post("/api/auth/register").send(validUser);
+  });
+
+  it("should login successfully with valid credentials", async () => {
+    const response = await request(app).post("/api/auth/login").send({
+      email: validUser.email,
+      password: validUser.password,
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.message).toBe("Login successful");
+    expect(response.body.data.token).toBeDefined();
+    expect(response.body.data.user.email).toBe(validUser.email);
+  });
+
+  it("should return 400 if email or password is missing", async () => {
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({ email: validUser.email });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.success).toBe(false);
+  });
+
+  it("should return 401 for an unregistered email", async () => {
+    const response = await request(app).post("/api/auth/login").send({
+      email: "unknown@example.com",
+      password: validUser.password,
+    });
+
+    expect(response.statusCode).toBe(401);
+    expect(response.body.success).toBe(false);
+  });
+
+  it("should return 401 for an incorrect password", async () => {
+    const response = await request(app).post("/api/auth/login").send({
+      email: validUser.email,
+      password: "wrongpassword",
+    });
+
+    expect(response.statusCode).toBe(401);
+    expect(response.body.success).toBe(false);
+  });
+
+  it("should not return the password in the response", async () => {
+    const response = await request(app).post("/api/auth/login").send({
+      email: validUser.email,
+      password: validUser.password,
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.user).not.toHaveProperty("password");
+  });
+});
