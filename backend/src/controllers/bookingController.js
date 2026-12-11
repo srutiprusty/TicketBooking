@@ -110,3 +110,78 @@ export const getMyBookings = async (req, res) => {
     });
   }
 };
+
+export const cancelBooking = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booking ID.",
+      });
+    }
+
+    const booking = await Booking.findById(id);
+
+    if (!booking) {
+      return res.status(404).json({
+        success: false,
+        message: "Booking not found.",
+      });
+    }
+
+    if (booking.user.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized to cancel this booking.",
+      });
+    }
+
+    if (booking.status === "cancelled") {
+      return res.status(400).json({
+        success: false,
+        message: "Booking is already cancelled.",
+      });
+    }
+
+    const event = await Event.findById(booking.event);
+
+    if (event.eventDate <= new Date()) {
+      return res.status(400).json({
+        success: false,
+        message: "Cannot cancel booking after the event has started.",
+      });
+    }
+
+    const updatedBooking = await Booking.findOneAndUpdate(
+      { _id: id, status: "confirmed" },
+      { $set: { status: "cancelled" } },
+      { new: true },
+    );
+
+    if (!updatedBooking) {
+      return res.status(400).json({
+        success: false,
+        message: "Booking is already cancelled.",
+      });
+    }
+
+    await Event.findByIdAndUpdate(booking.event, {
+      $inc: { availableTickets: booking.tickets },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Booking cancelled successfully.",
+      data: { booking: updatedBooking },
+    });
+  } catch (error) {
+    console.error("Cancel Booking Error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while cancelling booking.",
+    });
+  }
+};
