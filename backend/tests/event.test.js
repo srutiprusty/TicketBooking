@@ -5,6 +5,7 @@ import app from "../src/app.js";
 import User from "../src/models/UserModel.js";
 import { generateAuthToken } from "../src/services/generateToken.js";
 import Event from "../src/models/EventModel.js";
+import Booking from "../src/models/BookingModel.js";
 
 let mongoServer;
 
@@ -790,6 +791,6 @@ describe("GET /api/bookings/me", () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.body.success).toBe(true);
-    expect(response.body.data.bookings).toHaveLength(1);
+    expect(response.body.data.bookings).toHaveLength(0);
   });
 });

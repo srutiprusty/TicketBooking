@@ -338,3 +338,81 @@ Tests:       49 passed, 49 total
 Snapshots:   0 total
 Time:        4.496 s, estimated 6 s
 Ran all test suites matching tests/event.test.js.
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/event.test.js
+
+(node:14236) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14236) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14236) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14236) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:14236) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+PASS tests/event.test.js (5.68 s)
+  POST /api/events
+    √ should create an event successfully when requested by admin (184 ms)
+    √ should return 401 if token is missing (37 ms)
+    √ should return 403 if a normal user tries to create an event (31 ms)
+    √ should return 400 if required fields are missing (29 ms)
+    √ should return 400 for an invalid event date (29 ms)
+    √ should return 400 if ticket price is negative (31 ms)
+    √ should return 409 if event code already exists (52 ms)
+  GET /api/events
+    √ should return all upcoming events (50 ms)
+    √ should not return past events (42 ms)
+    √ should return an empty array when no upcoming events exist (24 ms)
+  GET /api/events/search
+    √ should search events by name (42 ms)
+    √ should search events by venue (38 ms)
+    √ should filter events by category (42 ms)
+    √ should filter events by date range (40 ms)
+    √ should filter events by price range (42 ms)
+    √ should support multiple search filters together (45 ms)
+  GET /api/events/:id
+    √ should return event details for a valid event ID (45 ms)
+    √ should return 400 for an invalid event ID (25 ms)
+    √ should return 404 if event does not exist (37 ms)
+  PUT /api/events/:id
+    √ should update an event successfully when requested by admin (93 ms)
+    √ should return 401 if token is missing (64 ms)
+    √ should return 403 if a normal user tries to update an event (69 ms)
+    √ should return 400 for an invalid event ID (70 ms)
+    √ should return 404 if event does not exist (72 ms)
+    √ should return 400 for an invalid ticket price (72 ms)
+  DELETE /api/events/:id
+    √ should delete an event successfully when requested by admin (83 ms)
+    √ should return 401 if token is missing (68 ms)
+    √ should return 403 if a normal user tries to delete an event (84 ms)
+    √ should return 400 for an invalid event ID (80 ms)
+    √ should return 404 if event does not exist (71 ms)
+  POST /api/events/:id/book
+    √ should book tickets successfully (102 ms)
+    √ should return 401 if token is missing (62 ms)
+    √ should return 400 for an invalid event ID (51 ms)
+    √ should return 404 if the event does not exist (57 ms)
+    √ should reject invalid ticket count: 0 (43 ms)
+    √ should reject invalid ticket count: -1 (61 ms)
+    √ should reject invalid ticket count: 1.5 (109 ms)
+    √ should reject invalid ticket count: 2 (95 ms)
+    √ should reject booking more tickets than available (111 ms)
+    √ should reject booking a past event (114 ms)
+  POST /api/events/:id/add-seats
+    √ should add seats successfully when requested by admin (95 ms)
+    √ should return 401 if token is missing (68 ms)
+    √ should return 403 if a normal user tries to add seats (62 ms)
+    √ should return 400 for an invalid event ID (56 ms)
+    √ should return 404 if event does not exist (54 ms)
+    √ should reject invalid seat count: 0 (54 ms)
+    √ should reject invalid seat count: -1 (50 ms)
+    √ should reject invalid seat count: 1.5 (49 ms)
+    √ should reject invalid seat count: 50 (52 ms)
+  GET /api/bookings/me
+    √ should return only the logged-in user's bookings (105 ms)
+    √ should return 401 if token is missing (77 ms)
+    √ should return an empty array if the user has no bookings (78 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       52 passed, 52 total
+Snapshots:   0 total
+Time:        5.774 s, estimated 6 s
+Ran all test suites matching tests/event.test.js.

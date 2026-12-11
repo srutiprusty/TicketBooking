@@ -88,3 +88,25 @@ export const bookEvent = async (req, res) => {
     });
   }
 };
+
+export const getMyBookings = async (req, res) => {
+  try {
+    const bookings = await Booking.find({
+      user: req.user._id,
+    })
+      .populate("event", "title eventCode venue eventDate ticketPrice")
+      .sort({ bookingDate: -1 });
+
+    return res.status(200).json({
+      success: true,
+      data: { bookings },
+    });
+  } catch (error) {
+    console.error("user bookings eror:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while fetching userbookings.",
+    });
+  }
+};
