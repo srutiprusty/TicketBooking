@@ -726,3 +726,70 @@ describe("POST /api/events/:id/add-seats", () => {
     },
   );
 });
+
+/* get my bookings */
+
+describe("GET /api/bookings/me", () => {
+  let user;
+  let admin;
+  let event;
+
+  beforeEach(async () => {
+    user = await User.findOne({ email: "user@example.com" });
+    admin = await User.findOne({ email: "admin@example.com" });
+
+    event = await Event.create({
+      ...validEvent,
+      eventDate: new Date(Date.now() + 86400000),
+      availableTickets: 10,
+      totalTickets: 10,
+      createdBy: admin._id,
+    });
+
+    await Booking.create({
+      user: user._id,
+      event: event._id,
+      tickets: 2,
+      totalPrice: event.ticketPrice * 2,
+      status: "confirmed",
+    });
+
+    await Booking.create({
+      user: admin._id,
+      event: event._id,
+      tickets: 3,
+      totalPrice: event.ticketPrice * 3,
+      status: "confirmed",
+    });
+  });
+
+  it("should return only the logged-in user's bookings", async () => {
+    const response = await request(app)
+      .get("/api/bookings/me")
+      .set("Authorization", `Bearer ${userToken}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.bookings).toHaveLength(1);
+    expect(response.body.data.bookings[0].tickets).toBe(2);
+    expect(response.body.data.bookings[0].status).toBe("confirmed");
+  });
+
+  it("should return 401 if token is missing", async () => {
+    const response = await request(app).get("/api/bookings/me");
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it("should return an empty array if the user has no bookings", async () => {
+    await Booking.deleteMany({ user: admin._id });
+
+    const response = await request(app)
+      .get("/api/bookings/me")
+      .set("Authorization", `Bearer ${adminToken}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.bookings).toHaveLength(1);
+  });
+});

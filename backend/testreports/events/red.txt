@@ -1101,3 +1101,123 @@ Tests:       8 failed, 41 passed, 49 total
 Snapshots:   0 total
 Time:        4.754 s, estimated 7 s
 Ran all test suites matching tests/event.test.js.
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/event.test.js
+
+(node:25572) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25572) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:25572) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:25572) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:25572) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+FAIL tests/event.test.js (5.321 s)
+  POST /api/events
+    √ should create an event successfully when requested by admin (176 ms)
+    √ should return 401 if token is missing (35 ms)
+    √ should return 403 if a normal user tries to create an event (38 ms)
+    √ should return 400 if required fields are missing (34 ms)
+    √ should return 400 for an invalid event date (39 ms)
+    √ should return 400 if ticket price is negative (39 ms)
+    √ should return 409 if event code already exists (71 ms)
+  GET /api/events
+    √ should return all upcoming events (62 ms)
+    √ should not return past events (55 ms)
+    √ should return an empty array when no upcoming events exist (30 ms)
+  GET /api/events/search
+    √ should search events by name (45 ms)
+    √ should search events by venue (49 ms)
+    √ should filter events by category (56 ms)
+    √ should filter events by date range (45 ms)
+    √ should filter events by price range (54 ms)
+    √ should support multiple search filters together (52 ms)
+  GET /api/events/:id
+    √ should return event details for a valid event ID (53 ms)
+    √ should return 400 for an invalid event ID (34 ms)
+    √ should return 404 if event does not exist (37 ms)
+  PUT /api/events/:id
+    √ should update an event successfully when requested by admin (72 ms)
+    √ should return 401 if token is missing (48 ms)
+    √ should return 403 if a normal user tries to update an event (54 ms)
+    √ should return 400 for an invalid event ID (52 ms)
+    √ should return 404 if event does not exist (55 ms)
+    √ should return 400 for an invalid ticket price (46 ms)
+  DELETE /api/events/:id
+    √ should delete an event successfully when requested by admin (52 ms)
+    √ should return 401 if token is missing (37 ms)
+    √ should return 403 if a normal user tries to delete an event (39 ms)
+    √ should return 400 for an invalid event ID (39 ms)
+    √ should return 404 if event does not exist (46 ms)
+  POST /api/events/:id/book
+    √ should book tickets successfully (62 ms)
+    √ should return 401 if token is missing (39 ms)
+    √ should return 400 for an invalid event ID (37 ms)
+    √ should return 404 if the event does not exist (43 ms)
+    √ should reject invalid ticket count: 0 (50 ms)
+    √ should reject invalid ticket count: -1 (64 ms)
+    √ should reject invalid ticket count: 1.5 (60 ms)
+    √ should reject invalid ticket count: 2 (50 ms)
+    √ should reject booking more tickets than available (63 ms)
+    √ should reject booking a past event (58 ms)
+  POST /api/events/:id/add-seats
+    √ should add seats successfully when requested by admin (58 ms)
+    √ should return 401 if token is missing (52 ms)
+    √ should return 403 if a normal user tries to add seats (51 ms)
+    √ should return 400 for an invalid event ID (77 ms)
+    √ should return 404 if event does not exist (95 ms)
+    √ should reject invalid seat count: 0 (75 ms)
+    √ should reject invalid seat count: -1 (62 ms)
+    √ should reject invalid seat count: 1.5 (60 ms)
+    √ should reject invalid seat count: 50 (50 ms)
+  GET /api/bookings/me
+    × should return only the logged-in user's bookings (92 ms)
+    × should return 401 if token is missing (77 ms)
+    × should return an empty array if the user has no bookings (49 ms)
+
+  ● GET /api/bookings/me › should return only the logged-in user's bookings
+
+    ReferenceError: Booking is not defined
+
+    [0m [90m 747 |[39m     })[33m;[39m
+     [90m 748 |[39m
+    [31m[1m>[22m[39m[90m 749 |[39m     [36mawait[39m [33mBooking[39m[33m.[39mcreate({
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 750 |[39m       user[33m:[39m user[33m.[39m_id[33m,[39m
+     [90m 751 |[39m       event[33m:[39m event[33m.[39m_id[33m,[39m
+     [90m 752 |[39m       tickets[33m:[39m [35m2[39m[33m,[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:749:5)
+
+  ● GET /api/bookings/me › should return 401 if token is missing
+
+    ReferenceError: Booking is not defined
+
+    [0m [90m 747 |[39m     })[33m;[39m
+     [90m 748 |[39m
+    [31m[1m>[22m[39m[90m 749 |[39m     [36mawait[39m [33mBooking[39m[33m.[39mcreate({
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 750 |[39m       user[33m:[39m user[33m.[39m_id[33m,[39m
+     [90m 751 |[39m       event[33m:[39m event[33m.[39m_id[33m,[39m
+     [90m 752 |[39m       tickets[33m:[39m [35m2[39m[33m,[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:749:5)
+
+  ● GET /api/bookings/me › should return an empty array if the user has no bookings
+
+    ReferenceError: Booking is not defined
+
+    [0m [90m 747 |[39m     })[33m;[39m
+     [90m 748 |[39m
+    [31m[1m>[22m[39m[90m 749 |[39m     [36mawait[39m [33mBooking[39m[33m.[39mcreate({
+     [90m     |[39m     [31m[1m^[22m[39m
+     [90m 750 |[39m       user[33m:[39m user[33m.[39m_id[33m,[39m
+     [90m 751 |[39m       event[33m:[39m event[33m.[39m_id[33m,[39m
+     [90m 752 |[39m       tickets[33m:[39m [35m2[39m[33m,[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:749:5)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 49 passed, 52 total
+Snapshots:   0 total
+Time:        5.449 s, estimated 6 s
+Ran all test suites matching tests/event.test.js.
