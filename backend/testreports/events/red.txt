@@ -1221,3 +1221,191 @@ Tests:       3 failed, 49 passed, 52 total
 Snapshots:   0 total
 Time:        5.449 s, estimated 6 s
 Ran all test suites matching tests/event.test.js.
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/event.test.js
+
+(node:22356) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22356) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:22356) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:22356) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(node:22356) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+FAIL tests/event.test.js
+  POST /api/events
+    √ should create an event successfully when requested by admin (129 ms)
+    √ should return 401 if token is missing (26 ms)
+    √ should return 403 if a normal user tries to create an event (27 ms)
+    √ should return 400 if required fields are missing (30 ms)
+    √ should return 400 for an invalid event date (28 ms)
+    √ should return 400 if ticket price is negative (27 ms)
+    √ should return 409 if event code already exists (51 ms)
+  GET /api/events
+    √ should return all upcoming events (48 ms)
+    √ should not return past events (38 ms)
+    √ should return an empty array when no upcoming events exist (22 ms)
+  GET /api/events/search
+    √ should search events by name (36 ms)
+    √ should search events by venue (36 ms)
+    √ should filter events by category (35 ms)
+    √ should filter events by date range (37 ms)
+    √ should filter events by price range (38 ms)
+    √ should support multiple search filters together (36 ms)
+  GET /api/events/:id
+    √ should return event details for a valid event ID (34 ms)
+    √ should return 400 for an invalid event ID (21 ms)
+    √ should return 404 if event does not exist (21 ms)
+  PUT /api/events/:id
+    √ should update an event successfully when requested by admin (44 ms)
+    √ should return 401 if token is missing (32 ms)
+    √ should return 403 if a normal user tries to update an event (37 ms)
+    √ should return 400 for an invalid event ID (34 ms)
+    √ should return 404 if event does not exist (37 ms)
+    √ should return 400 for an invalid ticket price (34 ms)
+  DELETE /api/events/:id
+    √ should delete an event successfully when requested by admin (45 ms)
+    √ should return 401 if token is missing (33 ms)
+    √ should return 403 if a normal user tries to delete an event (38 ms)
+    √ should return 400 for an invalid event ID (36 ms)
+    √ should return 404 if event does not exist (35 ms)
+  POST /api/events/:id/book
+    √ should book tickets successfully (55 ms)
+    √ should return 401 if token is missing (42 ms)
+    √ should return 400 for an invalid event ID (44 ms)
+    √ should return 404 if the event does not exist (45 ms)
+    √ should reject invalid ticket count: 0 (48 ms)
+    √ should reject invalid ticket count: -1 (53 ms)
+    √ should reject invalid ticket count: 1.5 (47 ms)
+    √ should reject invalid ticket count: 2 (46 ms)
+    √ should reject booking more tickets than available (50 ms)
+    √ should reject booking a past event (61 ms)
+  POST /api/events/:id/add-seats
+    √ should add seats successfully when requested by admin (53 ms)
+    √ should return 401 if token is missing (39 ms)
+    √ should return 403 if a normal user tries to add seats (47 ms)
+    √ should return 400 for an invalid event ID (44 ms)
+    √ should return 404 if event does not exist (44 ms)
+    √ should reject invalid seat count: 0 (37 ms)
+    √ should reject invalid seat count: -1 (47 ms)
+    √ should reject invalid seat count: 1.5 (43 ms)
+    √ should reject invalid seat count: 50 (36 ms)
+  GET /api/bookings/me
+    √ should return only the logged-in user's bookings (59 ms)
+    √ should return 401 if token is missing (46 ms)
+    √ should return an empty array if the user has no bookings (54 ms)
+  POST /api/bookings/:id/cancel
+    × should cancel booking and restore available seats (52 ms)
+    × should return 401 if token is missing (44 ms)
+    × should return 400 for an invalid booking ID (44 ms)
+    √ should return 404 if booking does not exist (46 ms)
+    × should return 403 if another user tries to cancel the booking (43 ms)
+    × should not allow cancelling an already cancelled booking (48 ms)
+    × should not allow cancellation after the event has started (48 ms)
+
+  ● POST /api/bookings/:id/cancel › should cancel booking and restore available seats
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 404
+
+    [0m [90m 830 |[39m       [33m.[39m[36mset[39m([32m"Authorization"[39m[33m,[39m [32m`Bearer ${userToken}`[39m)[33m;[39m
+     [90m 831 |[39m
+    [31m[1m>[22m[39m[90m 832 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 833 |[39m     expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m 834 |[39m     expect(response[33m.[39mbody[33m.[39mdata[33m.[39mbooking[33m.[39mstatus)[33m.[39mtoBe([32m"cancelled"[39m)[33m;[39m
+     [90m 835 |[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:832:33)
+
+  ● POST /api/bookings/:id/cancel › should return 401 if token is missing
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 404
+
+    [0m [90m 843 |[39m     )[33m;[39m
+     [90m 844 |[39m
+    [31m[1m>[22m[39m[90m 845 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m401[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 846 |[39m   })[33m;[39m
+     [90m 847 |[39m
+     [90m 848 |[39m   it([32m"should return 400 for an invalid booking ID"[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/event.test.js:845:33)
+
+  ● POST /api/bookings/:id/cancel › should return 400 for an invalid booking ID
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 851 |[39m       [33m.[39m[36mset[39m([32m"Authorization"[39m[33m,[39m [32m`Bearer ${userToken}`[39m)[33m;[39m
+     [90m 852 |[39m
+    [31m[1m>[22m[39m[90m 853 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 854 |[39m   })[33m;[39m
+     [90m 855 |[39m
+     [90m 856 |[39m   it([32m"should return 404 if booking does not exist"[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/event.test.js:853:33)
+
+  ● POST /api/bookings/:id/cancel › should return 403 if another user tries to cancel the booking
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 403
+    Received: 404
+
+    [0m [90m 867 |[39m       [33m.[39m[36mset[39m([32m"Authorization"[39m[33m,[39m [32m`Bearer ${adminToken}`[39m)[33m;[39m
+     [90m 868 |[39m
+    [31m[1m>[22m[39m[90m 869 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m403[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 870 |[39m   })[33m;[39m
+     [90m 871 |[39m
+     [90m 872 |[39m   it([32m"should not allow cancelling an already cancelled booking"[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.<anonymous> (tests/event.test.js:869:33)
+
+  ● POST /api/bookings/:id/cancel › should not allow cancelling an already cancelled booking
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 878 |[39m       [33m.[39m[36mset[39m([32m"Authorization"[39m[33m,[39m [32m`Bearer ${userToken}`[39m)[33m;[39m
+     [90m 879 |[39m
+    [31m[1m>[22m[39m[90m 880 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 881 |[39m
+     [90m 882 |[39m     [36mconst[39m updatedEvent [33m=[39m [36mawait[39m [33mEvent[39m[33m.[39mfindById(event[33m.[39m_id)[33m;[39m
+     [90m 883 |[39m     expect(updatedEvent[33m.[39mavailableTickets)[33m.[39mtoBe([35m8[39m)[33m;[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:880:33)
+
+  ● POST /api/bookings/:id/cancel › should not allow cancellation after the event has started
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 404
+
+    [0m [90m 892 |[39m       [33m.[39m[36mset[39m([32m"Authorization"[39m[33m,[39m [32m`Bearer ${userToken}`[39m)[33m;[39m
+     [90m 893 |[39m
+    [31m[1m>[22m[39m[90m 894 |[39m     expect(response[33m.[39mstatusCode)[33m.[39mtoBe([35m400[39m)[33m;[39m
+     [90m     |[39m                                 [31m[1m^[22m[39m
+     [90m 895 |[39m
+     [90m 896 |[39m     [36mconst[39m updatedBooking [33m=[39m [36mawait[39m [33mBooking[39m[33m.[39mfindById(booking[33m.[39m_id)[33m;[39m
+     [90m 897 |[39m     [36mconst[39m updatedEvent [33m=[39m [36mawait[39m [33mEvent[39m[33m.[39mfindById(event[33m.[39m_id)[33m;[39m[0m
+
+      at Object.<anonymous> (tests/event.test.js:894:33)
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 53 passed, 59 total
+Snapshots:   0 total
+Time:        4.681 s, estimated 6 s
+Ran all test suites matching tests/event.test.js.
