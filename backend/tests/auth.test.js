@@ -2,7 +2,11 @@ import request from "supertest";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import app from "../src/app.js";
-
+import User from "../src/models/UserModel.js";
+import jwt from "jsonwebtoken";
+import express from "express";
+import { protect, adminOnly } from "../src/middleware/authMiddleware.js";
+import { generateAuthToken } from "../src/services/generateToken.js";
 let mongoServer;
 
 const validUser = {
@@ -167,5 +171,102 @@ describe("POST /api/auth/login", () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.body.data.user).not.toHaveProperty("password");
+  });
+});
+
+//middleware tests
+
+let middlewareApp;
+
+const createTestUser = async (role = "user") => {
+  return await User.create({
+    name: "Test User",
+    email: `${role}@example.com`,
+    password: "hashedpassword123",
+    role,
+  });
+};
+
+describe("Authentication Middleware", () => {
+  beforeAll(() => {
+    process.env.JWT_SECRET = "test_secret_key";
+  });
+
+  beforeEach(() => {
+    middlewareApp = express();
+    middlewareApp.use(express.json());
+
+    middlewareApp.get("/protected", protect, (req, res) => {
+      res.status(200).json({
+        success: true,
+        user: req.user,
+      });
+    });
+
+    middlewareApp.get("/admin", protect, adminOnly, (req, res) => {
+      res.status(200).json({
+        success: true,
+        message: "Admin access granted",
+      });
+    });
+  });
+
+  describe("protect middleware", () => {
+    it("should return 401 if token is missing", async () => {
+      const response = await request(middlewareApp).get("/protected");
+
+      expect(response.statusCode).toBe(401);
+      expect(response.body.success).toBe(false);
+    });
+
+    it("should return 401 for an invalid token", async () => {
+      const response = await request(middlewareApp)
+        .get("/protected")
+        .set("Authorization", "Bearer invalidtoken");
+
+      expect(response.statusCode).toBe(401);
+      expect(response.body.success).toBe(false);
+    });
+
+    it("should allow access with a valid token", async () => {
+      const user = await createTestUser("user");
+      const token = generateAuthToken(user);
+
+      const response = await request(middlewareApp)
+        .get("/protected")
+        .set("Authorization", `Bearer ${token}`);
+
+      expect(response.statusCode).toBe(200);
+      expect(response.body.success).toBe(true);
+      expect(response.body.user.email).toBe(user.email);
+      expect(response.body.user).not.toHaveProperty("password");
+    });
+  });
+
+  describe("adminOnly middleware", () => {
+    it("should return 403 if a normal user accesses an admin route", async () => {
+      const user = await createTestUser("user");
+      const token = generateAuthToken(user);
+
+      const response = await request(middlewareApp)
+        .get("/admin")
+        .set("Authorization", `Bearer ${token}`);
+
+      expect(response.statusCode).toBe(403);
+      expect(response.body.success).toBe(false);
+    });
+
+    it("should allow an admin to access an admin route", async () => {
+      const admin = await createTestUser("admin");
+      const token = generateAuthToken(admin);
+
+      const response = await request(middlewareApp)
+        .get("/admin")
+        .set("Authorization", `Bearer ${token}`);
+
+      expect(response.statusCode).toBe(200);
+      expect(response.body.success).toBe(true);
+      expect(response.body.message).toBe("Admin access granted");
+    });
   });
 });

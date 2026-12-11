@@ -61,3 +61,53 @@ Tests:       12 passed, 12 total
 Snapshots:   0 total
 Time:        3.371 s, estimated 5 s
 Ran all test suites matching tests/auth.test.js.
+
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand tests/auth.test.js
+
+(node:20104) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  console.log
+    Password valid: true
+
+      at loginUser (src/controllers/authController.js:87:13)
+
+  console.log
+    Password valid: false
+
+      at loginUser (src/controllers/authController.js:87:13)
+
+  console.log
+    Password valid: true
+
+      at loginUser (src/controllers/authController.js:87:13)
+
+PASS tests/auth.test.js
+  POST /api/auth/register
+    √ should register a new user successfully (200 ms)
+    √ should return 400 if required fields are missing (11 ms)
+    √ should return 400 for an invalid email (9 ms)
+    √ should return 400 if password is shorter than 8 characters (9 ms)
+    √ should return 409 if email is already registered (236 ms)
+    √ should not return the password in the response (222 ms)
+    √ should not store the password as plain text (135 ms)
+  POST /api/auth/login
+    √ should login successfully with valid credentials (218 ms)
+    √ should return 400 if email or password is missing (115 ms)
+    √ should return 401 for an unregistered email (152 ms)
+    √ should return 401 for an incorrect password (263 ms)
+    √ should not return the password in the response (212 ms)
+  Authentication Middleware
+    protect middleware
+      √ should return 401 if token is missing (8 ms)
+      √ should return 401 for an invalid token (6 ms)
+      √ should allow access with a valid token (20 ms)
+    adminOnly middleware
+      √ should return 403 if a normal user accesses an admin route (20 ms)
+      √ should allow an admin to access an admin route (21 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       17 passed, 17 total
+Snapshots:   0 total
+Time:        4.164 s, estimated 5 s
+Ran all test suites matching tests/auth.test.js.
