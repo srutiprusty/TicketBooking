@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { configureStore } from "@reduxjs/toolkit";
-import authReducer, { loginUser, registerUser, logout } from "./authSlice";
+import authReducer, {
+  loginUser,
+  registerUser,
+  logout,
+  authListenerMiddleware,
+} from "./authSlice";
 
 vi.mock("../../../services/api", () => ({
   default: {
@@ -15,11 +20,14 @@ const createTestStore = () =>
     reducer: {
       auth: authReducer,
     },
+    middleware: (getDefaultMiddleware) =>
+      getDefaultMiddleware().prepend(authListenerMiddleware.middleware),
   });
 
 describe("Auth Slice", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
   });
 
   it("should return the initial state", () => {
@@ -212,5 +220,56 @@ describe("Auth Slice", () => {
 
     expect(state.loading).toBe(true);
     expect(state.error).toBeNull();
+  });
+
+  it("should persist token and user after successful login", async () => {
+    const user = {
+      _id: "user123",
+      name: "Test User",
+      email: "user@example.com",
+      role: "user",
+    };
+
+    api.post.mockResolvedValueOnce({
+      data: {
+        success: true,
+        data: {
+          token: "test-token",
+          user,
+        },
+      },
+    });
+
+    const store = createTestStore();
+
+    await store.dispatch(
+      loginUser({
+        email: "user@example.com",
+        password: "Password123",
+      }),
+    );
+
+    expect(localStorage.getItem("token")).toBe("test-token");
+    expect(JSON.parse(localStorage.getItem("user"))).toEqual(user);
+  });
+
+  it("should remove token and user from localStorage on logout", () => {
+    localStorage.setItem("token", "test-token");
+    localStorage.setItem(
+      "user",
+      JSON.stringify({
+        _id: "user123",
+        name: "Test User",
+        email: "user@example.com",
+        role: "user",
+      }),
+    );
+
+    const store = createTestStore();
+
+    store.dispatch(logout());
+
+    expect(localStorage.getItem("token")).toBeNull();
+    expect(localStorage.getItem("user")).toBeNull();
   });
 });

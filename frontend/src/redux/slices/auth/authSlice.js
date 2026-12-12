@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../../../services/api";
-
+import { createListenerMiddleware } from "@reduxjs/toolkit";
 // Login user or admin
 export const loginUser = createAsyncThunk(
   "auth/login",
@@ -29,10 +29,23 @@ export const registerUser = createAsyncThunk(
   },
 );
 
+const getStoredAuth = () => {
+  try {
+    return {
+      user: JSON.parse(localStorage.getItem("user")) || null,
+      token: localStorage.getItem("token") || null,
+    };
+  } catch {
+    return { user: null, token: null };
+  }
+};
+
+const storedAuth = getStoredAuth();
+
 const initialState = {
-  user: null,
-  token: null,
-  isAuthenticated: false,
+  user: storedAuth.user,
+  token: storedAuth.token,
+  isAuthenticated: !!storedAuth.token,
   loading: false,
   error: null,
 };
@@ -91,7 +104,24 @@ const authSlice = createSlice({
       });
   },
 });
-
 export const { logout } = authSlice.actions;
+
+export const authListenerMiddleware = createListenerMiddleware();
+
+authListenerMiddleware.startListening({
+  actionCreator: loginUser.fulfilled,
+  effect: (action) => {
+    localStorage.setItem("token", action.payload.token);
+    localStorage.setItem("user", JSON.stringify(action.payload.user));
+  },
+});
+
+authListenerMiddleware.startListening({
+  actionCreator: logout,
+  effect: () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+  },
+});
 
 export default authSlice.reducer;
