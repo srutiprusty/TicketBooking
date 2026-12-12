@@ -12,3 +12,32 @@ Tests:       77 passed, 77 total
 Snapshots:   0 total
 Time:        9.068 s, estimated 10 s
 Ran all test suites.
+> backend@1.0.0 test
+> cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand --runInBand
+
+(node:15872) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/event.test.js (5.722 s)
+  ● Console
+
+    console.error
+      Update Event Error: Cloudinary upload failed
+
+    [0m [90m 464 |[39m     })[33m;[39m
+     [90m 465 |[39m   } [36mcatch[39m (error) {
+    [31m[1m>[22m[39m[90m 466 |[39m     console[33m.[39merror([32m"Update Event Error:"[39m[33m,[39m error[33m.[39mmessage)[33m;[39m
+     [90m     |[39m             [31m[1m^[22m[39m
+     [90m 467 |[39m
+     [90m 468 |[39m     [90m// Clean up newly uploaded images if updating the event fails.[39m
+     [90m 469 |[39m     [36mif[39m (uploadedImages[33m.[39mlength [33m>[39m [35m0[39m) {[0m
+
+      at updateEvent (src/controllers/eventController.js:466:13)
+
+PASS tests/auth.test.js
+PASS tests/health.test.js
+
+Test Suites: 3 passed, 3 total
+Tests:       82 passed, 82 total
+Snapshots:   0 total
+Time:        9.801 s, estimated 12 s
+Ran all test suites.
