@@ -1,7 +1,10 @@
 import Event from "../models/EventModel.js";
 import mongoose from "mongoose";
+import upload from "../services/uploadToCloud.js";
 
 export const createEvent = async (req, res) => {
+  let images = [];
+
   try {
     const {
       title,
@@ -30,7 +33,8 @@ export const createEvent = async (req, res) => {
         message: "Provide all required event fields.",
       });
     }
-
+    const parsedTicketPrice = Number(ticketPrice);
+    const parsedTotalTickets = Number(totalTickets);
     // Validate event date
     if (isNaN(Date.parse(eventDate))) {
       return res.status(400).json({
@@ -40,15 +44,14 @@ export const createEvent = async (req, res) => {
     }
 
     // Validate ticket price
-    if (typeof ticketPrice !== "number" || ticketPrice < 0) {
+    if (!Number.isFinite(parsedTicketPrice) || parsedTicketPrice < 0) {
       return res.status(400).json({
         success: false,
         message: "Ticket price cannot be negative.",
       });
     }
-
     // Validate total tickets
-    if (!Number.isInteger(totalTickets) || totalTickets < 1) {
+    if (!Number.isInteger(parsedTotalTickets) || parsedTotalTickets < 1) {
       return res.status(400).json({
         success: false,
         message: "Total tickets must be a positive integer.",
@@ -67,6 +70,18 @@ export const createEvent = async (req, res) => {
       });
     }
 
+    // Upload event images to Cloudinary
+    if (req.files?.length > 0) {
+      for (const file of req.files) {
+        const result = await upload(file.buffer);
+
+        images.push({
+          url: result.secure_url,
+          publicId: result.public_id,
+        });
+      }
+    }
+
     // Create event
     const event = await Event.create({
       title,
@@ -75,9 +90,10 @@ export const createEvent = async (req, res) => {
       category,
       venue,
       eventDate,
-      ticketPrice,
-      totalTickets,
-      availableTickets: totalTickets,
+      ticketPrice: parsedTicketPrice,
+      totalTickets: parsedTotalTickets,
+      availableTickets: parsedTotalTickets,
+      images,
       createdBy: req.user._id,
     });
 
@@ -90,7 +106,12 @@ export const createEvent = async (req, res) => {
     });
   } catch (error) {
     console.error("Create Event Error:", error.message);
-
+    // Remove uploaded images if event creation fails
+    if (images.length > 0) {
+      await Promise.allSettled(
+        images.map((image) => cloudinary.uploader.destroy(image.publicId)),
+      );
+    }
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
@@ -288,6 +309,8 @@ export const getEventById = async (req, res) => {
 };
 
 export const updateEvent = async (req, res) => {
+  let uploadedImages = [];
+
   try {
     const { id } = req.params;
 
@@ -295,6 +318,15 @@ export const updateEvent = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Invalid event ID.",
+      });
+    }
+
+    const event = await Event.findById(id);
+
+    if (!event) {
+      return res.status(404).json({
+        success: false,
+        message: "Event not found.",
       });
     }
 
@@ -317,42 +349,41 @@ export const updateEvent = async (req, res) => {
       }
     }
 
-    if (Object.keys(updates).length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Provide at least one valid field to update.",
-      });
+    // Convert numeric fields because FormData sends strings.
+    if (updates.ticketPrice !== undefined) {
+      updates.ticketPrice = Number(updates.ticketPrice);
+
+      if (!Number.isFinite(updates.ticketPrice) || updates.ticketPrice < 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Ticket price must be a non-negative number.",
+        });
+      }
     }
 
-    if (
-      updates.ticketPrice !== undefined &&
-      (typeof updates.ticketPrice !== "number" || updates.ticketPrice < 0)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Ticket price must be a non-negative number.",
-      });
+    if (updates.totalTickets !== undefined) {
+      updates.totalTickets = Number(updates.totalTickets);
+
+      if (!Number.isInteger(updates.totalTickets) || updates.totalTickets < 1) {
+        return res.status(400).json({
+          success: false,
+          message: "Total tickets must be a positive integer.",
+        });
+      }
     }
 
-    if (
-      updates.totalTickets !== undefined &&
-      (!Number.isInteger(updates.totalTickets) || updates.totalTickets < 1)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Total tickets must be a positive integer.",
-      });
-    }
+    if (updates.availableTickets !== undefined) {
+      updates.availableTickets = Number(updates.availableTickets);
 
-    if (
-      updates.availableTickets !== undefined &&
-      (!Number.isInteger(updates.availableTickets) ||
-        updates.availableTickets < 0)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Available tickets must be a non-negative integer.",
-      });
+      if (
+        !Number.isInteger(updates.availableTickets) ||
+        updates.availableTickets < 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Available tickets must be a non-negative integer.",
+        });
+      }
     }
 
     if (updates.eventDate !== undefined) {
@@ -368,12 +399,11 @@ export const updateEvent = async (req, res) => {
       updates.eventDate = date;
     }
 
-    const event = await Event.findById(id);
-
-    if (!event) {
-      return res.status(404).json({
+    // Allow image-only updates.
+    if (Object.keys(updates).length === 0 && !req.files?.length) {
+      return res.status(400).json({
         success: false,
-        message: "Event not found.",
+        message: "Provide at least one field or image to update.",
       });
     }
 
@@ -406,7 +436,24 @@ export const updateEvent = async (req, res) => {
       });
     }
 
+    // Upload new images to Cloudinary.
+    if (req.files?.length > 0) {
+      for (const file of req.files) {
+        const result = await upload(file.buffer);
+
+        uploadedImages.push({
+          url: result.secure_url,
+          publicId: result.public_id,
+        });
+      }
+    }
+
     Object.assign(event, updates);
+
+    // Append new images without removing existing images.
+    if (uploadedImages.length > 0) {
+      event.images.push(...uploadedImages);
+    }
 
     await event.save();
 
@@ -417,6 +464,15 @@ export const updateEvent = async (req, res) => {
     });
   } catch (error) {
     console.error("Update Event Error:", error.message);
+
+    // Clean up newly uploaded images if updating the event fails.
+    if (uploadedImages.length > 0) {
+      await Promise.allSettled(
+        uploadedImages.map((image) =>
+          cloudinary.uploader.destroy(image.publicId),
+        ),
+      );
+    }
 
     if (error.name === "ValidationError" || error.name === "CastError") {
       return res.status(400).json({
