@@ -1,0 +1,134 @@
+
+> frontend@0.0.0 test:run
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/91750/OneDrive/Desktop/TicketBooking/frontend[39m
+
+ [31m❯[39m src/pages/auth/Register.test.jsx [2m([22m[2m0 test[22m[2m)[22m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/pages/auth/Register.test.jsx[2m [ src/pages/auth/Register.test.jsx ][22m
+[31m[1mError[22m: Cannot find module './Register' imported from C:/Users/91750/OneDrive/Desktop/TicketBooking/frontend/src/pages/auth/Register.test.jsx[39m
+[36m [2m❯[22m src/pages/auth/Register.test.jsx:[2m3:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m it[33m,[39m expect } [35mfrom[39m [32m"vitest"[39m[33m;[39m
+    [90m  2|[39m [35mimport[39m { render[33m,[39m screen } [35mfrom[39m [32m"@testing-library/react"[39m[33m;[39m
+    [90m  3|[39m [35mimport[39m [33mRegister[39m [35mfrom[39m [32m"./Register"[39m[33m;[39m
+    [90m   |[39m [31m^[39m
+    [90m  4|[39m
+    [90m  5|[39m [34mdescribe[39m([32m"Register Component"[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [2mno tests[22m
+[2m   Start at [22m 19:17:50
+[2m   Duration [22m 557ms[2m (worker 95%, environment 5%)[22m
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/91750/OneDrive/Desktop/TicketBooking/frontend[39m
+
+Not implemented: HTMLFormElement's requestSubmit() method
+ [31m❯[39m src/pages/auth/Register.test.jsx [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 239[2mms[22m[39m
+   [31m❯[39m Register Component [2m(2)[22m
+     [32m✓[39m should display registration form fields[32m 174[2mms[22m[39m
+[31m     [31m×[31m should show validation errors when fields are empty[39m[32m 61[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/pages/auth/Register.test.jsx[2m > [22mRegister Component[2m > [22mshould show validation errors when fields are empty
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: /name is required/i. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"min-h-screen flex items-center justify-center bg-gray-950 p-4"[31m
+    [36m>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"w-full max-w-md rounded-2xl bg-white p-8 shadow-xl"[31m
+      [36m>[31m
+        [36m<h1[31m
+          [33mclass[31m=[32m"mb-6 text-3xl font-bold"[31m
+        [36m>[31m
+          [0mCreate Account[0m
+        [36m</h1>[31m
+        [36m<form>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"mb-4"[31m
+          [36m>[31m
+            [36m<label[31m
+              [33mfor[31m=[32m"name"[31m
+            [36m>[31m
+              [0mName[0m
+            [36m</label>[31m
+            [36m<input[31m
+              [33mclass[31m=[32m"mt-2 w-full rounded-lg border p-3"[31m
+              [33mid[31m=[32m"name"[31m
+              [33mplaceholder[31m=[32m"Enter your name"[31m
+              [33mtype[31m=[32m"text"[31m
+            [36m/>[31m
+          [36m</div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"mb-4"[31m
+          [36m>[31m
+            [36m<label[31m
+              [33mfor[31m=[32m"email"[31m
+            [36m>[31m
+              [0mEmail[0m
+            [36m</label>[31m
+            [36m<input[31m
+              [33mclass[31m=[32m"mt-2 w-full rounded-lg border p-3"[31m
+              [33mid[31m=[32m"email"[31m
+              [33mplaceholder[31m=[32m"Enter your email"[31m
+              [33mtype[31m=[32m"email"[31m
+            [36m/>[31m
+          [36m</div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"mb-6"[31m
+          [36m>[31m
+            [36m<label[31m
+              [33mfor[31m=[32m"password"[31m
+            [36m>[31m
+              [0mPassword[0m
+            [36m</label>[31m
+            [36m<input[31m
+              [33mclass[31m=[32m"mt-2 w-full rounded-lg border p-3"[31m
+              [33mid[31m=[32m"password"[31m
+              [33mplaceholder[31m=[32m"Enter your password"[31m
+              [33mtype[31m=[32m"password"[31m
+            [36m/>[31m
+          [36m</div>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"w-full rounded-lg bg-purple-600 p-3 text-white"[31m
+            [33mtype[31m=[32m"submit"[31m
+          [36m>[31m
+            [0mRegister[0m
+          [36m</button>[31m
+        [36m</form>[31m
+      [36m</div>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m src/pages/auth/Register.test.jsx:[2m25:19[22m[39m
+    [90m 23|[39m     await user.click(screen.getByRole("button", { name: /register/i })…
+    [90m 24|[39m
+    [90m 25|[39m     [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([36m/name is required/i[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m 26|[39m     [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([36m/email is required/i[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m 27|[39m     expect(screen.getByText(/password is required/i)).toBeInTheDocumen…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 19:38:04
+[2m   Duration [22m 2.75s[2m (environment 73%, tests 10%, setup 10%, import 5%, transform 1%, worker 1%)[22m
+
