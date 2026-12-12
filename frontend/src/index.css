@@ -1,1 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;600&display=swap');
+
+/* Tailwind v4: keep this line. Tailwind v3: replace it with
+   @tailwind base; @tailwind components; @tailwind utilities; */
 @import "tailwindcss";
+
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background: #F6F4FF;
+  color: #1B1633;
+}
+.font-display {
+  font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+  letter-spacing: -0.02em;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
