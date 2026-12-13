@@ -1,6 +1,8 @@
 import Event from "../models/EventModel.js";
 import mongoose from "mongoose";
 import upload from "../services/uploadToCloud.js";
+import User from "../models/UserModel.js";
+import Booking from "../models/BookingModel.js";
 
 export const createEvent = async (req, res) => {
   let images = [];
@@ -572,6 +574,50 @@ export const addSeats = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Server error while adding seats.",
+    });
+  }
+};
+
+export const getDashboardStats = async (req, res) => {
+  try {
+    const [totalEvents, totalUsers, totalBookings, revenue, recentEvents] =
+      await Promise.all([
+        Event.countDocuments(),
+        User.countDocuments({ role: "user" }),
+        Booking.countDocuments(),
+        Booking.aggregate([
+          { $match: { status: "confirmed" } },
+          {
+            $group: {
+              _id: null,
+              totalRevenue: { $sum: "$totalPrice" },
+            },
+          },
+        ]),
+        Event.find()
+          .sort({ createdAt: -1 })
+          .limit(5)
+          .select("title venue category eventDate"),
+      ]);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        stats: {
+          totalEvents,
+          totalUsers,
+          totalBookings,
+          totalRevenue: revenue[0]?.totalRevenue || 0,
+        },
+        recentEvents,
+      },
+    });
+  } catch (error) {
+    console.error("Dashboard Stats Error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch dashboard statistics.",
     });
   }
 };

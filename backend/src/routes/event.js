@@ -7,6 +7,7 @@ import {
   updateEvent,
   deleteEvent,
   addSeats,
+  getDashboardStats,
 } from "../controllers/eventController.js";
 import { protect, adminOnly } from "../middleware/authMiddleware.js";
 import { bookEvent } from "../controllers/bookingController.js";
@@ -14,6 +15,7 @@ import upload from "../middleware/uploadMiddleware.js";
 
 const eventRouter = express.Router();
 
+eventRouter.get("/dashboard-stats", protect, adminOnly, getDashboardStats);
 eventRouter.post(
   "/",
   protect,
