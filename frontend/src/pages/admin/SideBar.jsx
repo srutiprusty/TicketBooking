@@ -2,8 +2,6 @@ import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   CalendarDays,
-  ClipboardList,
-  Users,
   LogOut,
   Ticket,
   ChevronsLeft,
@@ -11,7 +9,7 @@ import {
   X,
 } from "lucide-react";
 
-const APP_NAME = "TicketHub";
+const APP_NAME = "Tour Control";
 
 const NAV_ITEMS = [
   { label: "Dashboard", to: "/admin", icon: LayoutDashboard, end: true },
@@ -19,11 +17,14 @@ const NAV_ITEMS = [
 ];
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stamp";
 
 // Shared by every nav link and footer button
-const itemBase = `items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-200 ${focusRing}`;
-const itemIdle = "text-muted hover:bg-deep hover:text-white";
+const itemBase = `items-center gap-3 rounded-md border-l-4 px-3 py-2.5 text-sm font-semibold transition-colors duration-200 ${focusRing}`;
+const itemIdle =
+  "border-transparent text-cocoa hover:bg-kraft/50 hover:text-charcoal";
+const itemActive =
+  "border-stamp bg-kraft/60 text-charcoal shadow-sm ring-1 ring-kraft-dark/30";
 
 export default function Sidebar({
   collapsed, // desktop icon-only mode
@@ -51,21 +52,25 @@ export default function Sidebar({
   return (
     <aside
       aria-label="Admin navigation"
-      className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-ink text-white shadow-xl transition-all duration-300 ease-in-out ${
+      className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-linear-to-b from-[#faf3e3] to-[#f1e5ca] text-cocoa shadow-xl transition-all duration-300 ease-in-out ${
         collapsed ? "lg:w-20" : "lg:w-64"
       } ${mobileOpen ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0`}
     >
+      {/* Notebook rings */}
+      <span
+        aria-hidden="true"
+        className="tk-spiral absolute inset-y-0 right-0 w-5 opacity-80"
+      />
+
       {/* Brand */}
       <div
-        className={`flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-5 ${center}`}
+        className={`flex h-16 shrink-0 items-center justify-between border-b border-kraft-dark/40 pr-7 pl-5 ${center}`}
       >
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime text-ink">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-charcoal text-kraft">
             <Ticket size={20} strokeWidth={2.25} />
           </span>
-          <span
-            className={`truncate text-lg font-semibold tracking-tight ${hide}`}
-          >
+          <span className={`tk-stamp truncate text-base text-charcoal ${hide}`}>
             {APP_NAME}
           </span>
         </div>
@@ -74,14 +79,14 @@ export default function Sidebar({
           type="button"
           onClick={onCloseMobile}
           aria-label="Close menu"
-          className={`rounded-lg p-2 text-muted transition-colors duration-200 hover:bg-deep hover:text-white lg:hidden ${focusRing}`}
+          className={`rounded-md p-2 text-cocoa transition-colors duration-200 hover:bg-kraft/50 lg:hidden ${focusRing}`}
         >
           <X size={20} />
         </button>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+      <nav className="flex-1 space-y-1 overflow-y-auto py-4 pr-7 pl-3">
         {NAV_ITEMS.map(({ label, to, icon, end }) => (
           <NavLink
             key={to}
@@ -89,9 +94,7 @@ export default function Sidebar({
             end={end}
             title={collapsed ? label : undefined}
             className={({ isActive }) =>
-              `flex ${item} ${
-                isActive ? "bg-lime text-ink shadow-sm" : itemIdle
-              }`
+              `flex ${item} ${isActive ? itemActive : itemIdle}`
             }
           >
             {itemContent(icon, label)}
@@ -100,7 +103,7 @@ export default function Sidebar({
       </nav>
 
       {/* Footer actions */}
-      <div className="shrink-0 space-y-1 border-t border-white/10 px-3 py-4">
+      <div className="shrink-0 space-y-1 border-t border-kraft-dark/40 py-4 pr-7 pl-3">
         <button
           type="button"
           onClick={onToggle}
@@ -115,7 +118,7 @@ export default function Sidebar({
           type="button"
           onClick={onLogout}
           title={collapsed ? "Logout" : undefined}
-          className={`flex w-full ${item} text-muted hover:bg-danger/15 hover:text-danger`}
+          className={`flex w-full ${item} border-transparent text-cocoa hover:bg-stamp/10 hover:text-stamp`}
         >
           {itemContent(LogOut, "Logout")}
         </button>

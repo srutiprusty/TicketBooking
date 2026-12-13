@@ -31,7 +31,7 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-deep text-white">
+    <div className="tk-page min-h-screen">
       <Sidebar
         collapsed={collapsed}
         onToggle={() => setCollapsed((c) => !c)}
@@ -43,7 +43,7 @@ export default function AdminLayout() {
       {/* Mobile backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-ink/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-30 bg-charcoal/60 backdrop-blur-sm lg:hidden"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />
@@ -54,9 +54,9 @@ export default function AdminLayout() {
         type="button"
         onClick={() => setMobileOpen(true)}
         aria-label="Open menu"
-        className="fixed left-4 top-4 z-20 rounded-xl bg-ink p-2.5 text-white shadow-lg
-          transition-colors duration-200 hover:bg-deep lg:hidden
-          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime"
+        className="fixed left-4 top-4 z-20 rounded-md bg-charcoal p-2.5 text-parchment shadow-lg
+          transition-colors duration-200 hover:bg-stamp lg:hidden
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stamp"
       >
         <Menu size={20} />
       </button>
@@ -65,8 +65,11 @@ export default function AdminLayout() {
         className={`min-h-screen pt-16 transition-[margin] duration-300 ease-in-out lg:pt-0
           ${collapsed ? "lg:ml-20" : "lg:ml-64"}`}
       >
-        <div className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
-          <Outlet />
+        <div className="mx-auto w-full max-w-7xl p-3 sm:p-6 lg:p-8">
+          {/* The "sheet of paper" every admin page is printed on */}
+          <div className="rounded-lg border border-kraft-dark/30 bg-parchment/80 p-4 shadow-lg sm:p-6 lg:p-8">
+            <Outlet />
+          </div>
         </div>
       </main>
     </div>

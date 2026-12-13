@@ -214,7 +214,7 @@ describe("AdminEvents - View Events", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole("columnheader", { name: /venue/i }),
+      screen.getByRole("columnheader", { name: /^venue$/i }),
     ).toBeInTheDocument();
   });
 

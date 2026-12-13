@@ -1,10 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap");
 
 /* Tailwind v4: keep this line. Tailwind v3: replace it with
    @tailwind base; @tailwind components; @tailwind utilities; */
 @import "tailwindcss";
 
 @theme {
+  /* Existing tokens (still used by the admin and auth pages) */
   --color-ink: #0f1b2d; /* page background, deep navy */
   --color-deep: #0a1322; /* inputs, wells, seat map */
   --color-moss: #1b2a41; /* cards, secondary buttons */
@@ -15,4 +16,124 @@
   --color-danger: #e27d7d; /* errors, sold out */
   --color-white: #ffffff;
   --color-muted: #9aa7ba; /* secondary text */
+
+  /* Paper-ticket theme (user-facing pages) */
+  --color-charcoal: #262626; /* top bar, dark buttons */
+  --color-paper: #f6eedd; /* page background */
+  --color-parchment: #f9f2e2; /* cards */
+  --color-kraft: #dcc49a; /* tan accents, tape */
+  --color-kraft-dark: #b79a64; /* borders on tan */
+  --color-cocoa: #4a3a2a; /* body text */
+  --color-sepia: #7a6a55; /* secondary text */
+  --color-stamp: #b5402e; /* primary buttons, prices, stamps */
+  --color-stamp-dark: #8f3022; /* hover */
+  --color-confirmed: #3f7d4e; /* confirmed status */
+
+  --font-display: "Oswald", "Bebas Neue", Impact, sans-serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+}
+
+/* ---------- Paper-ticket helpers ---------- */
+
+.tk-page {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(
+    rgba(120, 90, 50, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 14px 14px;
+  font-family: var(--font-body);
+  color: var(--color-cocoa);
+}
+
+.tk-page :focus-visible {
+  outline: 2px solid var(--color-stamp);
+  outline-offset: 2px;
+}
+
+.tk-paper {
+  background: linear-gradient(180deg, #faf3e3, #f3e8d0);
+  border: 1px solid #dac9a4;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 12px 24px -14px rgba(74, 58, 42, 0.5);
+}
+
+/* Taped corner */
+.tk-tape {
+  position: relative;
+}
+.tk-tape::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 84px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(220, 196, 154, 0.8);
+  box-shadow: 0 1px 2px rgba(74, 58, 42, 0.2);
+  z-index: 1;
+}
+
+/* Ticket with side notches. Wrap in .tk-ticket-wrap so the shadow is not clipped. */
+.tk-ticket-wrap {
+  filter: drop-shadow(0 8px 10px rgba(74, 58, 42, 0.2));
+}
+.tk-ticket {
+  background: linear-gradient(180deg, #faf3e3, #f1e5ca);
+  -webkit-mask:
+    radial-gradient(circle 11px at 0 50%, #0000 97%, #000) left / 51% 100%
+      no-repeat,
+    radial-gradient(circle 11px at 100% 50%, #0000 97%, #000) right / 51% 100%
+      no-repeat;
+  mask:
+    radial-gradient(circle 11px at 0 50%, #0000 97%, #000) left / 51% 100%
+      no-repeat,
+    radial-gradient(circle 11px at 100% 50%, #0000 97%, #000) right / 51% 100%
+      no-repeat;
+}
+.tk-ticket-kraft {
+  background: linear-gradient(180deg, #ecd9b3, #e3cc9f);
+}
+
+.tk-stamp {
+  display: inline-block;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  padding: 1px 8px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  transform: rotate(-4deg);
+}
+
+.tk-barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    #262626 0 2px,
+    transparent 2px 4px,
+    #262626 4px 5px,
+    transparent 5px 8px,
+    #262626 8px 11px,
+    transparent 11px 12px
+  );
+}
+
+.tk-num::-webkit-inner-spin-button,
+.tk-num::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.tk-num {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-page * {
+    transition: none !important;
+  }
 }
