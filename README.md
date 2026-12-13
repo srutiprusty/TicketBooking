@@ -291,4 +291,30 @@ VITE_API_URL=https://eventifybackendsruti.vercel.app/api
 - Environment variables are used to store sensitive configuration.
 - Never commit `.env` files, database credentials, or JWT secrets.
 
----
+### Screenshots
+
+## Screenshots
+
+### 1. Home Page – Explore Events
+
+![Home Page – Explore Events](screenshots/image.png)
+
+### 2. My Bookings Page
+
+![My Bookings Page](screenshots/image-1.png)
+
+### 3. Explore Events Page
+
+![Explore Events Page](screenshots/image-2.png)
+
+### 4. Event Details and Ticket Booking
+
+![Event Details and Ticket Booking](screenshots/image-3.png)
+
+### 5. Admin Event Management Page
+
+![Admin Event Management Page](screenshots/image-4.png)
+
+### 6. Admin Dashboard
+
+![Admin Dashboard](screenshots/image-5.png)
