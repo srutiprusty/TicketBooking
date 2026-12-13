@@ -1,6 +1,14 @@
 import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { loginUser } from "../../redux/authSlice";
+import { useNavigate } from "react-router-dom";
 
 function Login() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const { loading, error } = useSelector((state) => state.auth);
+
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -23,7 +31,7 @@ function Login() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const newErrors = {};
@@ -46,7 +54,17 @@ function Login() {
       return;
     }
 
-    // Login API integration will come later.
+    try {
+      const response = await dispatch(loginUser(formData)).unwrap();
+
+      if (response.user.role === "admin") {
+        navigate("/admin", { replace: true });
+      } else {
+        navigate("/home", { replace: true });
+      }
+    } catch (err) {
+      console.error("Login failed:", err);
+    }
   };
 
   const inputClass = (field) =>
@@ -90,7 +108,6 @@ function Login() {
             >
               Password
             </label>
-
             <div
               className={`mt-2 flex items-center rounded-lg border bg-deep transition-colors focus-within:border-lime focus-within:ring-2 focus-within:ring-lime/30 ${
                 errors.password ? "border-danger" : "border-moss"
@@ -115,17 +132,18 @@ function Login() {
                 {showPassword ? "Hide" : "Show"}
               </button>
             </div>
-
             {errors.password && (
               <p className="mt-1 text-sm text-danger">{errors.password}</p>
             )}
+            {error && <p className="mb-4 text-sm text-danger">{error}</p>}{" "}
           </div>
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-lime p-3 font-semibold text-deep transition-colors hover:bg-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-moss"
+            disabled={loading}
+            className="w-full rounded-lg bg-lime p-3 font-semibold text-deep transition-colors hover:bg-glow disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-moss"
           >
-            Login
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
       </div>

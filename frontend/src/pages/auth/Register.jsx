@@ -1,6 +1,14 @@
 import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { registerUser } from "../../redux/authSlice";
+import { useNavigate } from "react-router-dom";
 
 function Register() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const { loading, error } = useSelector((state) => state.auth);
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -17,18 +25,16 @@ function Register() {
       [name]: value,
     }));
 
-    // Clear the error for a field as soon as the user edits it
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const newErrors = {};
 
-    // Required field validation
     if (!formData.name.trim()) {
       newErrors.name = "Name is required";
     }
@@ -41,8 +47,8 @@ function Register() {
 
     if (!formData.password.trim()) {
       newErrors.password = "Password is required";
-    } else if (formData.password.length < 6) {
-      newErrors.password = "Password must be at least 6 characters";
+    } else if (formData.password.length < 8) {
+      newErrors.password = "Password must be at least 8 characters";
     }
 
     setErrors(newErrors);
@@ -51,7 +57,12 @@ function Register() {
       return;
     }
 
-    // API integration will be implemented next.
+    try {
+      await dispatch(registerUser(formData)).unwrap();
+      navigate("/login");
+    } catch (err) {
+      console.error("Registration failed:", err);
+    }
   };
 
   const inputClass = (field) =>
@@ -125,11 +136,14 @@ function Register() {
             )}
           </div>
 
+          {error && <p className="mb-4 text-sm text-danger">{error}</p>}
+
           <button
             type="submit"
-            className="w-full rounded-lg bg-lime p-3 font-semibold text-deep transition-colors hover:bg-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-moss"
+            disabled={loading}
+            className="w-full rounded-lg bg-lime p-3 font-semibold text-deep transition-colors hover:bg-glow disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-glow focus-visible:ring-offset-2 focus-visible:ring-offset-moss"
           >
-            Register
+            {loading ? "Registering..." : "Register"}
           </button>
         </form>
       </div>
