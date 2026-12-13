@@ -286,6 +286,84 @@ describe("GET /api/events", () => {
   });
 });
 
+/* Admin dashboard statistics */
+
+describe("GET /api/events/dashboard-stats", () => {
+  it("should return dashboard statistics for admin", async () => {
+    const admin = await User.findOne({ email: "admin@example.com" });
+    const user = await User.findOne({ email: "user@example.com" });
+
+    const event = await createTestEvent({
+      createdBy: admin._id,
+    });
+
+    await Booking.create({
+      user: user._id,
+      event: event._id,
+      tickets: 2,
+      totalPrice: 1000,
+      status: "confirmed",
+    });
+
+    await Booking.create({
+      user: user._id,
+      event: event._id,
+      tickets: 1,
+      totalPrice: 500,
+      status: "cancelled",
+    });
+
+    const response = await request(app)
+      .get("/api/events/dashboard-stats")
+      .set("Authorization", `Bearer ${adminToken}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+
+    expect(response.body.data.stats).toEqual({
+      totalEvents: 1,
+      totalUsers: 1,
+      totalBookings: 2,
+      totalRevenue: 1000,
+    });
+
+    expect(response.body.data.recentEvents).toHaveLength(1);
+    expect(response.body.data.recentEvents[0].title).toBe(validEvent.title);
+  });
+
+  it("should return 401 if token is missing", async () => {
+    const response = await request(app).get("/api/events/dashboard-stats");
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it("should return 403 if a normal user accesses dashboard statistics", async () => {
+    const response = await request(app)
+      .get("/api/events/dashboard-stats")
+      .set("Authorization", `Bearer ${userToken}`);
+
+    expect(response.statusCode).toBe(403);
+  });
+
+  it("should return zero statistics when no events or bookings exist", async () => {
+    const response = await request(app)
+      .get("/api/events/dashboard-stats")
+      .set("Authorization", `Bearer ${adminToken}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+
+    expect(response.body.data.stats).toEqual({
+      totalEvents: 0,
+      totalUsers: 1,
+      totalBookings: 0,
+      totalRevenue: 0,
+    });
+
+    expect(response.body.data.recentEvents).toEqual([]);
+  });
+});
+
 /* Search events */
 
 describe("GET /api/events/search", () => {
