@@ -1,0 +1,75 @@
+# EVENTIFY – FRONTEND TEST REPORT
+
+**Project:** Eventify – Event Ticket Booking Platform  
+**Test Framework:** Vitest v5.1.2  
+**Component Testing Library:** React Testing Library  
+**DOM Environment:** jsdom  
+**Coverage Provider:** V8
+
+## 1. TEST SCOPE
+
+### Authentication
+- [x] Login page rendering
+- [x] Registration page rendering
+- [x] Login form input validation
+- [x] Registration form input validation
+- [x] Login submission and error handling
+
+### Event Management
+- [x] Event listing page rendering
+- [x] Event search and filtering
+- [x] Event data display
+- [x] Event management functionality
+
+### Admin
+- [x] Admin dashboard rendering
+- [x] Event creation form
+- [x] Event form validation
+- [x] Event editing
+- [x] Event pagination
+- [x] Event searching and filtering
+
+### Navigation and State Management
+- [x] Protected route behavior
+- [x] Redux state management
+
+## 2. TEST EXECUTION
+
+**Command:** `npm run test:coverage`  
+**Environment:** Local  
+**Execution Date:** 2026-12-13  
+**Duration:** 24.17 seconds
+
+## 3. TEST RESULTS
+
+| Metric | Result |
+|---|---:|
+| Total test files | 6 |
+| Passed test files | 6 |
+| Failed test files | 0 |
+| Total tests | 107 |
+| Passed tests | 107 |
+| Failed tests | 0 |
+| Skipped tests | 0 |
+
+## 4. CODE COVERAGE
+
+| Coverage Metric | Percentage |
+|---|---:|
+| Statements | 90.18% |
+| Branches | 78.10% |
+| Functions | 87.87% |
+| Lines | 91.48% |
+
+**Coverage Report:** `frontend/coverage/index.html`
+
+## 5. NOTES
+
+- All 107 executed tests passed successfully.
+- React act() warnings were reported during AdminEvents tests.
+- Some application branches and functions remain uncovered.
+- Coverage percentages represent the files included in the generated coverage report.
+
+## 6. CONCLUSION
+
+The frontend test suite completed successfully with all 107 tests passing across 6 test files. The application achieved 90.18% statement coverage and 91.48% line coverage. Tests covered authentication, event management, admin functionality, Redux state management, and protected routes.

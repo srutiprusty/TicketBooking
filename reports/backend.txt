@@ -1,0 +1,75 @@
+# EVENTIFY – BACKEND TEST REPORT
+
+**Project:** Eventify – Event Ticket Booking Platform  
+**Test Framework:** Jest  
+**API Testing Library:** Supertest  
+**Database:** MongoDB / MongoDB Memory Server
+
+## 1. TEST SCOPE
+
+### Authentication
+- [x] User registration with valid data
+- [x] Registration validation / missing required fields
+- [x] Duplicate email handling
+- [x] Login with valid credentials
+- [x] Login with invalid credentials
+- [x] Protected-route access with a valid token
+- [x] Protected-route rejection without or with an invalid token
+
+### Events
+- [x] Fetch/list events
+- [x] Fetch event details
+- [x] Create event (authorized admin)
+- [x] Reject event creation by unauthorized user
+- [x] Update event
+- [x] Delete event
+
+### Bookings
+- [x] Create booking with valid data
+- [x] Reject invalid booking request
+- [x] Fetch user's bookings
+- [x] Cancel booking
+- [x] Enforce booking authorization and business rules
+
+## 2. TEST EXECUTION
+
+**Command:** `npm run test:coverage`  
+**Execution Date:** 2026-12-13  
+**Environment:** Local  
+**Execution Time:** 19.136 seconds
+
+## 3. TEST RESULTS
+
+| Metric | Result |
+|---|---:|
+| Total test suites | 3 |
+| Passed test suites | 3 |
+| Failed test suites | 0 |
+| Total tests | 86 |
+| Passed tests | 86 |
+| Failed tests | 0 |
+| Skipped tests | 0 |
+
+## 4. CODE COVERAGE
+
+| Coverage Metric | Percentage |
+|---|---:|
+| Statements | 74.79% |
+| Branches | 72.60% |
+| Functions | 73.07% |
+| Lines | 75.00% |
+
+**Coverage Report:** `backend/coverage/lcov-report/index.html`
+
+## 5. NOTES
+
+- All 86 backend tests passed across 3 test suites.
+- No test failures or skipped tests were reported.
+- Some console messages appeared during execution, including dotenv environment loading and an intentionally simulated Cloudinary upload failure. These did not affect test results.
+- The `seedAdmin.js` file has 0% coverage.
+- The Cloudinary upload service has low coverage because its behavior is mocked in the event tests.
+- Some controller and middleware branches remain uncovered, as reflected in the coverage report.
+
+## 6. CONCLUSION
+
+The Eventify backend successfully passed all 86 tests across authentication, event management, booking operations, and authorization. The test execution achieved 74.79% statement coverage and 75.00% line coverage. No test failures or skipped tests were reported.
