@@ -4,7 +4,6 @@ import authRouter from "./routes/auth.js";
 import eventRouter from "./routes/event.js";
 import bookingRouter from "./routes/bookings.js";
 import cors from "cors";
-import connectDB from "./config/db.js";
 
 dotenv.config();
 
@@ -20,25 +19,6 @@ app.use(
 
 app.use(express.json());
 
-// Connect to MongoDB before processing API requests
-let dbPromise;
-
-app.use(async (req, res, next) => {
-  try {
-    if (!dbPromise) {
-      dbPromise = connectDB();
-    }
-
-    await dbPromise;
-    next();
-  } catch (error) {
-    dbPromise = null;
-    res.status(500).json({
-      success: false,
-      message: "Database connection failed",
-    });
-  }
-});
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
