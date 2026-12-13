@@ -39,6 +39,12 @@ app.use(async (req, res, next) => {
     });
   }
 });
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Welcome to Sruti Event Ticket Booking API",
+  });
+});
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({
