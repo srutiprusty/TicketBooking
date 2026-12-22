@@ -876,6 +876,23 @@ describe("POST /api/events/:id/book", () => {
     expect(unchangedEvent.availableTickets).toBe(10);
   });
 
+  it("should reject booking if count more than 5 tickets across all bookings", async () => {
+    const response1 = await request(app)
+      .post(`/api/events/${event._id}/book`)
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ tickets: 3 });
+
+    const response = await request(app)
+      .post(`/api/events/${event._id}/book`)
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ tickets: 3 });
+
+    expect(response.statusCode).toBe(400);
+
+    const unchangedEvent = await Event.findById(event._id);
+    expect(unchangedEvent.availableTickets).toBe(7);
+  });
+
   it("should reject booking a past event", async () => {
     event.eventDate = new Date(Date.now() - 86400000);
     await event.save();

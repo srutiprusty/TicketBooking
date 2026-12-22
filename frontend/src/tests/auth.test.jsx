@@ -121,7 +121,7 @@ describe("Login Component", () => {
   });
 
   // 4. Short password validation
-  it("should show an error for password shorter than 6 characters", async () => {
+  it("should show an error for password shorter than 8 characters", async () => {
     const user = userEvent.setup();
 
     renderLogin();
@@ -131,7 +131,7 @@ describe("Login Component", () => {
     await user.click(screen.getByRole("button", { name: /^login$/i }));
 
     expect(
-      screen.getByText(/password must be at least 6 characters/i),
+      screen.getByText(/password must be at least 8 characters/i),
     ).toBeInTheDocument();
   });
 
