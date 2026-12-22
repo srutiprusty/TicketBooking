@@ -42,6 +42,7 @@ export const bookEvent = async (req, res) => {
         $match: {
           user: req.user._id,
           event: event._id,
+          status: "confirmed",
         },
       },
       {
