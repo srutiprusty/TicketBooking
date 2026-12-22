@@ -30,6 +30,37 @@ export const bookEvent = async (req, res) => {
       });
     }
 
+    if (tickets > 5) {
+      return res.status(400).json({
+        success: false,
+        message: "Cannot book tickets more than 5",
+      });
+    }
+
+    let result = await Booking.aggregate([
+      {
+        $match: {
+          user: req.user._id,
+          event: event._id,
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          totalTickets: { $sum: "$tickets" },
+        },
+      },
+    ]);
+
+    const count = result[0]?.totalTickets || 0;
+
+    if (tickets + count > 5) {
+      return res.status(400).json({
+        success: false,
+        message: "You can book a maximum of 5 tickets per event",
+      });
+    }
+
     if (event.eventDate <= new Date()) {
       return res.status(400).json({
         success: false,
